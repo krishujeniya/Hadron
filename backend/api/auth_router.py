@@ -96,7 +96,6 @@ def _validate_redirect_uri(redirect_uri: str | None, settings: Settings) -> str 
     allowed.update({
         "https://hadron.dev",
         "https://hadron-pr.pages.dev",
-        "https://api-hadron-pr.pages.dev",
         "https://hadron.pages.dev",
         "https://hadron.krishujeniya.workers.dev",
         "https://krishujeniya.dev",

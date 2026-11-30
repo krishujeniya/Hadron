@@ -13,7 +13,7 @@ Hadron employs a decoupled production hosting architecture that separates the st
   │     - Client-side navigation via `frontend/src/compat/next/`
   │     - 404.html URL reconstruction protocol for direct links & refresh
   │
-  ├─► Cloudflare Backend: https://api-hadron-pr.pages.dev/
+  ├─► Cloudflare Backend: https://hadron.krishujeniya.workers.dev/
   │     - Serverless execution via Cloudflare Edge / Pages Functions
   │     - CORS allowlist explicitly permitting `https://krishujeniya.github.io`
   │     - Cross-origin session token and bearer authentication
@@ -33,7 +33,7 @@ Hadron employs a decoupled production hosting architecture that separates the st
 ## 2. Cross-Origin Authentication Architecture
 
 ### The Third-Party Cookie Constraint
-Modern browser privacy engines (Safari Intelligent Tracking Prevention, Chrome Privacy Sandbox, and Firefox Enhanced Tracking Protection) block cross-site cookies on cross-origin `fetch` requests between `https://krishujeniya.github.io` and `https://api-hadron-pr.pages.dev`. Relying solely on `Set-Cookie` fails in third-party contexts.
+Modern browser privacy engines (Safari Intelligent Tracking Prevention, Chrome Privacy Sandbox, and Firefox Enhanced Tracking Protection) block cross-site cookies on cross-origin `fetch` requests between `https://krishujeniya.github.io` and `https://hadron.krishujeniya.workers.dev`. Relying solely on `Set-Cookie` fails in third-party contexts.
 
 ### The Hybrid Token + Header Protocol
 Hadron implements a standards-compliant cross-origin authentication flow:
@@ -87,7 +87,7 @@ GitHub Pages is a static file host that does not natively support server-side UR
 All static assets, route links, and script references are anchored to `/Hadron/`:
 - Vite configuration: `base: "/Hadron/"`.
 - Next.js Link compatibility shim: automatically prepends `/Hadron` when deployed on GitHub Pages.
-- API requests: client automatically detects hostname matching `*.github.io` and routes directly to `https://api-hadron-pr.pages.dev`.
+- API requests: client automatically detects hostname matching `*.github.io` and routes directly to `https://hadron.krishujeniya.workers.dev`.
 
 ### Direct Deep Links & Refresh Handling
 To support direct navigation to arbitrary dynamic paths (such as `/reviews/rev_123` or `/hitl/hitl_456`):
