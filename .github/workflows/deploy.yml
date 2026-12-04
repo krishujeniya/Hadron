@@ -50,7 +50,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: "$HOME/.local/bin/uvx" --from workers-py pywrangler deploy
+        run: $HOME/.local/bin/uvx --from workers-py pywrangler deploy
 
       - name: Sync Worker secrets for container env
         if: steps.check-secrets.outputs.has_secrets == 'true'
