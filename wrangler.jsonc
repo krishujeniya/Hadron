@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hadron",
+  "main": "worker.py",
+  "compatibility_date": "2026-12-04",
+  "compatibility_flags": ["python_workers"],
+  "workers_dev": true,
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "HYPERDRIVE_MAIN_ID"
+    },
+    {
+      "binding": "HYPERDRIVE_TIGER",
+      "id": "HYPERDRIVE_TIGER_ID"
+    }
+  ],
+  "vars": {
+    "APP_ENV": "production",
+    "LOG_LEVEL": "INFO"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

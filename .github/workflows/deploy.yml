@@ -47,7 +47,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config deploy/cloudflare/wrangler.jsonc
+          command: deploy --config wrangler.jsonc
 
       - name: Sync Worker secrets for container env
         if: steps.check-secrets.outputs.has_secrets == 'true'
@@ -91,9 +91,9 @@ jobs:
           print(json.dumps({n: os.environ[n] for n in names if os.environ.get(n)}))
           PYEOF
           if [ -s /tmp/hadron-secrets.json ] && [ "$(cat /tmp/hadron-secrets.json)" != "{}" ]; then
-            npx wrangler@4 secret bulk /tmp/hadron-secrets.json --config deploy/cloudflare/wrangler.jsonc
+            npx wrangler@4 secret bulk /tmp/hadron-secrets.json --config wrangler.jsonc
           else
-            echo "::warning::No backend secrets found in repo secrets; container will start without them."
+            echo "::warning::No backend secrets found in repo secrets; worker will run without them."
           fi
           rm -f /tmp/hadron-secrets.json
 
@@ -102,7 +102,7 @@ jobs:
         run: |
           for attempt in {1..30}; do
             if curl -sf --max-time 10 https://hadron.krishujeniya.workers.dev/health/live | grep -q '"status"'; then
-              echo "Hadron backend container is live."
+              echo "Hadron backend worker is live."
               exit 0
             fi
             echo "Attempt $attempt: backend not ready yet..."

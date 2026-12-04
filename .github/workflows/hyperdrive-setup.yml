@@ -1,0 +1,60 @@
+name: Hyperdrive Setup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ensure-configs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure Hyperdrive configs exist
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TIGER_DATABASE_URL: ${{ secrets.TIGER_DATABASE_URL }}
+        run: |
+          node - <<'EOF'
+          const token = process.env.CLOUDFLARE_API_TOKEN;
+          const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+          const api = `https://api.cloudflare.com/client/v4/accounts/${account}/hyperdrive/configs`;
+          const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+
+          function parsePg(url) {
+            const u = new URL(url.replace(/^postgresql\+asyncpg:/, "postgresql:"));
+            return {
+              scheme: "postgres",
+              host: u.hostname,
+              port: Number(u.port || 5432),
+              database: u.pathname.replace(/^\//, ""),
+              user: decodeURIComponent(u.username),
+              password: decodeURIComponent(u.password),
+            };
+          }
+
+          async function ensure(name, connStr) {
+            if (!connStr) { console.log(`SKIP ${name}: no connection string`); return; }
+            const list = await (await fetch(api, { headers })).json();
+            const existing = (list.result || []).find((c) => c.name === name);
+            if (existing) { console.log(`EXISTS ${name} id=${existing.id}`); return; }
+            const res = await fetch(api, {
+              method: "POST", headers,
+              body: JSON.stringify({ name, origin: parsePg(connStr) }),
+            });
+            const body = await res.json();
+            if (!res.ok || !body.success) {
+              console.error(`FAIL ${name}: ${res.status} ${JSON.stringify(body.errors)}`);
+              process.exitCode = 1;
+              return;
+            }
+            console.log(`CREATED ${name} id=${body.result.id}`);
+          }
+
+          (async () => {
+            await ensure("hadron-postgres", process.env.DATABASE_URL);
+            await ensure("hadron-tiger", process.env.TIGER_DATABASE_URL || process.env.DATABASE_URL);
+          })();
+          EOF

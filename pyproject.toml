@@ -8,7 +8,7 @@ dependencies = [
     # Web framework - FastAPI is async-native, fast, and has automatic API docs
     "fastapi>=0.111.0",
     # ASGI server - runs our FastAPI app
-    "uvicorn[standard]>=0.29.0",
+    "uvicorn>=0.29.0",
     # Data validation - Pydantic v2 for all our models and settings
     "pydantic>=2.7.0",
     # Settings management - reads from .env file and environment variables
