@@ -11,7 +11,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from workers import Response, WorkerEntrypoint, asgi
+from workers import WorkerEntrypoint, asgi
 
 _ENTRYPOINT = None
 
@@ -59,14 +59,9 @@ def _bootstrap(env) -> None:
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
         global _ENTRYPOINT
-        try:
-            if _ENTRYPOINT is None:
-                _bootstrap(self.env)
-                from backend.main import app
+        if _ENTRYPOINT is None:
+            _bootstrap(self.env)
+            from backend.main import app
 
-                _ENTRYPOINT = asgi.entrypoint(app)
-            return await _ENTRYPOINT.fetch(self, request)
-        except Exception:  # noqa: BLE001 - temporary diagnostic surface
-            import traceback
-
-            return Response(traceback.format_exc(), status=500)
+            _ENTRYPOINT = asgi.entrypoint(app)
+        return await _ENTRYPOINT.fetch(self, request)
