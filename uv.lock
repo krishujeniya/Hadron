@@ -28,7 +28,6 @@ dependencies = [
     { name = "pgvector" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
-    { name = "qdrant-client" },
     { name = "redis" },
     { name = "sentry-sdk" },
     { name = "sqlalchemy" },
@@ -43,6 +42,7 @@ dev = [
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "pytest-timeout" },
+    { name = "qdrant-client" },
     { name = "ruff" },
 ]
 worker = [
@@ -72,7 +72,7 @@ requires-dist = [
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.0" },
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.23.0" },
     { name = "pytest-timeout", marker = "extra == 'dev'", specifier = ">=2.3.0" },
-    { name = "qdrant-client", specifier = ">=1.9.0" },
+    { name = "qdrant-client", marker = "extra == 'dev'", specifier = ">=1.9.0" },
     { name = "redis", specifier = ">=5.0.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.4.0" },
     { name = "sentry-sdk", specifier = ">=1.40.0" },

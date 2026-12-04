@@ -30,8 +30,6 @@ dependencies = [
     "openai>=1.30.0",
     # Anthropic SDK - second model provider (for security analysis)
     "anthropic>=0.28.0",
-    # Qdrant client - vector store for RAG
-    "qdrant-client>=1.9.0",
     # python-dotenv comes in transitively via pydantic-settings. Removed
     # direct declaration in cleanup pass — see ADR-005.
     # OpenTelemetry - Phase 10 Observability & Tracing
@@ -64,6 +62,8 @@ dev = [
     "ruff>=0.4.0",
     # ARQ job queue - only needed by the standalone worker process and tests
     "arq>=0.25.0",
+    # Legacy Qdrant vector client kept for tests; Tiger Cloud replaced it at runtime
+    "qdrant-client>=1.9.0",
 ]
 
 # Standalone ARQ worker process (not used by the Cloudflare Python Worker,
