@@ -21,7 +21,7 @@ dependencies = [
     "asyncpg>=0.29.0",
     "pgvector>=0.3.0",
     # ORM for Postgres - SQLAlchemy async mode
-    "sqlalchemy[asyncio]>=2.0.0",
+    "sqlalchemy>=2.0.0",
     # LangGraph - workflow orchestration (ADR-001)
     "langgraph>=0.1.0",
     # LangChain core - base classes used by LangGraph
