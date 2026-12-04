@@ -106,6 +106,10 @@ export class HadronBackend extends DurableObject {
       container.start({
         image: container.images.base,
         env,
+        // Run API + ARQ worker together (entrypoint.sh "combined" mode).
+        // Absolute bash invocation works whether `entrypoint` replaces the
+        // whole command or is appended to the image ENTRYPOINT.
+        entrypoint: ["/bin/bash", "/app/scripts/entrypoint.sh", "combined"],
       });
     }
     await container.setInactivityTimeout(INACTIVITY_TIMEOUT_MS);
