@@ -47,7 +47,7 @@ dependencies = [
     # Sentry - runtime error capture with sensitive-field scrubbing
     # opensre pattern: init_sentry() once per process entrypoint; scrubs _key/_token headers.
     "sentry-sdk>=1.40.0",
-    "cryptography>=50.0.2",
+    "cryptography>=47.0.0,<48",
 ]
 
 [project.optional-dependencies]
