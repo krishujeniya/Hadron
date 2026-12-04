@@ -17,8 +17,6 @@ dependencies = [
     "httpx>=0.27.0",
     # Redis client - job queue + short-term memory
     "redis>=5.0.0",
-    # Job queue backed by Redis - ARQ (async, not RQ)
-    "arq>=0.25.0",
     # Postgres async driver - for structured review history
     "asyncpg>=0.29.0",
     "pgvector>=0.3.0",
@@ -64,6 +62,14 @@ dev = [
     "httpx>=0.27.0",
     # Code formatter
     "ruff>=0.4.0",
+    # ARQ job queue - only needed by the standalone worker process and tests
+    "arq>=0.25.0",
+]
+
+# Standalone ARQ worker process (not used by the Cloudflare Python Worker,
+# which cannot run long-lived consumers; kept for container/local parity).
+worker = [
+    "arq>=0.25.0",
 ]
 
 [build-system]

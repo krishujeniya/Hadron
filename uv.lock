@@ -15,7 +15,6 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "anthropic" },
-    { name = "arq" },
     { name = "asyncpg" },
     { name = "cryptography" },
     { name = "fastapi" },
@@ -39,18 +38,23 @@ dependencies = [
 [package.optional-dependencies]
 dev = [
     { name = "aiosqlite" },
+    { name = "arq" },
     { name = "httpx" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "pytest-timeout" },
     { name = "ruff" },
 ]
+worker = [
+    { name = "arq" },
+]
 
 [package.metadata]
 requires-dist = [
     { name = "aiosqlite", marker = "extra == 'dev'", specifier = ">=0.20.0" },
     { name = "anthropic", specifier = ">=0.28.0" },
-    { name = "arq", specifier = ">=0.25.0" },
+    { name = "arq", marker = "extra == 'dev'", specifier = ">=0.25.0" },
+    { name = "arq", marker = "extra == 'worker'", specifier = ">=0.25.0" },
     { name = "asyncpg", specifier = ">=0.29.0" },
     { name = "cryptography", specifier = ">=47.0.0,<48" },
     { name = "fastapi", specifier = ">=0.111.0" },
@@ -75,7 +79,7 @@ requires-dist = [
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.0" },
     { name = "uvicorn", specifier = ">=0.29.0" },
 ]
-provides-extras = ["dev"]
+provides-extras = ["dev", "worker"]
 
 [[package]]
 name = "aiosqlite"
