@@ -17,7 +17,7 @@ export async function onRequest(context: any) {
   }
 
   // Forward to Backend Pages Project
-  const UPSTREAM = "https://api-hadron.pages.dev";
+  const UPSTREAM = "https://hadron.krishujeniya.workers.dev";
   const targetUrl = new URL(url.pathname + url.search, UPSTREAM);
 
   const headers = new Headers(request.headers);

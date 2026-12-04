@@ -48,3 +48,65 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy --config deploy/cloudflare/wrangler.jsonc
+
+      - name: Sync Worker secrets for container env
+        if: steps.check-secrets.outputs.has_secrets == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GITHUB_WEBHOOK_SECRET: ${{ secrets.HADRON_GITHUB_WEBHOOK_SECRET }}
+          GITHUB_TOKEN: ${{ secrets.HADRON_GITHUB_TOKEN }}
+          GITHUB_CLIENT_ID: ${{ secrets.HADRON_GITHUB_CLIENT_ID }}
+          GITHUB_CLIENT_SECRET: ${{ secrets.HADRON_GITHUB_CLIENT_SECRET }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TIGER_DATABASE_URL: ${{ secrets.TIGER_DATABASE_URL }}
+          REDIS_URL: ${{ secrets.REDIS_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          API_KEY: ${{ secrets.API_KEY }}
+          APP_ENV: ${{ secrets.APP_ENV }}
+          DB_POOL_SIZE: ${{ secrets.DB_POOL_SIZE }}
+          DB_MAX_OVERFLOW: ${{ secrets.DB_MAX_OVERFLOW }}
+          UVICORN_WORKERS: ${{ secrets.UVICORN_WORKERS }}
+          NVIDIA_MODEL: ${{ secrets.NVIDIA_MODEL }}
+          SECURITY_PROVIDER: ${{ secrets.SECURITY_PROVIDER }}
+          SECURITY_MODEL: ${{ secrets.SECURITY_MODEL }}
+          QUALITY_MODEL: ${{ secrets.QUALITY_MODEL }}
+          TEST_MODEL: ${{ secrets.TEST_MODEL }}
+          DOCS_MODEL: ${{ secrets.DOCS_MODEL }}
+        run: |
+          python3 - <<'PYEOF' > /tmp/hadron-secrets.json
+          import json, os
+          names = [
+              "GITHUB_WEBHOOK_SECRET", "GITHUB_TOKEN", "GITHUB_CLIENT_ID",
+              "GITHUB_CLIENT_SECRET", "DATABASE_URL", "TIGER_DATABASE_URL",
+              "REDIS_URL", "OPENAI_API_KEY", "GEMINI_API_KEY", "NVIDIA_API_KEY",
+              "ANTHROPIC_API_KEY", "API_KEY", "APP_ENV", "DB_POOL_SIZE",
+              "DB_MAX_OVERFLOW", "UVICORN_WORKERS", "NVIDIA_MODEL",
+              "SECURITY_PROVIDER", "SECURITY_MODEL", "QUALITY_MODEL",
+              "TEST_MODEL", "DOCS_MODEL",
+          ]
+          print(json.dumps({n: os.environ[n] for n in names if os.environ.get(n)}))
+          PYEOF
+          if [ -s /tmp/hadron-secrets.json ] && [ "$(cat /tmp/hadron-secrets.json)" != "{}" ]; then
+            npx wrangler@4 secret bulk /tmp/hadron-secrets.json --config deploy/cloudflare/wrangler.jsonc
+          else
+            echo "::warning::No backend secrets found in repo secrets; container will start without them."
+          fi
+          rm -f /tmp/hadron-secrets.json
+
+      - name: Verify Hadron backend health
+        if: steps.check-secrets.outputs.has_secrets == 'true'
+        run: |
+          for attempt in {1..30}; do
+            if curl -sf --max-time 10 https://hadron.krishujeniya.workers.dev/health/live | grep -q '"status"'; then
+              echo "Hadron backend container is live."
+              exit 0
+            fi
+            echo "Attempt $attempt: backend not ready yet..."
+            sleep 10
+          done
+          echo "Backend health verification timed out."
+          exit 1
