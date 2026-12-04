@@ -8,11 +8,11 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "HYPERDRIVE_MAIN_ID"
+      "id": "5fda97ecfb8e4670af2a6335b14c1aca"
     },
     {
       "binding": "HYPERDRIVE_TIGER",
-      "id": "HYPERDRIVE_TIGER_ID"
+      "id": "d4e67fbfa660493f894a3c12152cccc8"
     }
   ],
   "vars": {
