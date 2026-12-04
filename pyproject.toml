@@ -7,8 +7,6 @@ requires-python = ">=3.10"
 dependencies = [
     # Web framework - FastAPI is async-native, fast, and has automatic API docs
     "fastapi>=0.111.0",
-    # ASGI server - runs our FastAPI app
-    "uvicorn>=0.29.0",
     # Data validation - Pydantic v2 for all our models and settings
     "pydantic>=2.7.0",
     # Settings management - reads from .env file and environment variables
@@ -32,17 +30,6 @@ dependencies = [
     "anthropic>=0.28.0",
     # python-dotenv comes in transitively via pydantic-settings. Removed
     # direct declaration in cleanup pass — see ADR-005.
-    # OpenTelemetry - Phase 10 Observability & Tracing
-    # API is the vendor-neutral facade; SDK provides the in-process implementation.
-    # OTLP exporter ships traces to a collector (Jaeger/Grafana Tempo) via HTTP.
-    # Wiki: "Observability must be designed as infrastructure, not retrofitted."
-    # opensre uses the same three-package split (opentelemetry-api + sdk + otlp exporter).
-    "opentelemetry-api>=1.20.0",
-    "opentelemetry-sdk>=1.20.0",
-    "opentelemetry-exporter-otlp-proto-http>=1.20.0",
-    # Sentry - runtime error capture with sensitive-field scrubbing
-    # opensre pattern: init_sentry() once per process entrypoint; scrubs _key/_token headers.
-    "sentry-sdk>=1.40.0",
     "cryptography>=47.0.0,<48",
 ]
 
@@ -64,6 +51,12 @@ dev = [
     "arq>=0.25.0",
     # Legacy Qdrant vector client kept for tests; Tiger Cloud replaced it at runtime
     "qdrant-client>=1.9.0",
+    # Local server + observability stack - not needed inside the edge Worker
+    "uvicorn>=0.29.0",
+    "opentelemetry-api>=1.20.0",
+    "opentelemetry-sdk>=1.20.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.20.0",
+    "sentry-sdk>=1.40.0",
 ]
 
 # Standalone ARQ worker process (not used by the Cloudflare Python Worker,
