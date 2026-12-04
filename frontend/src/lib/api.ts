@@ -22,7 +22,7 @@ import type {
 // When running on Cloudflare Pages (*.pages.dev) or when NEXT_PUBLIC_API_DIRECT=1 is set,
 // all API requests dispatch directly to the backend API (https://hadron.krishujeniya.workers.dev).
 const isClient = typeof window !== "undefined";
-const isCloudflarePages = isClient && (window.location.hostname.endsWith("pages.dev") || window.location.hostname === "hadron-pr.pages.dev" || window.location.hostname === "hadron.pages.dev");
+const isCloudflarePages = isClient && (window.location.hostname.endsWith("pages.dev") || window.location.hostname === "hadron.pages.dev");
 
 const configuredApi =
   (typeof process !== "undefined" && (process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL)) ||

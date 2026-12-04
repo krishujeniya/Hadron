@@ -15,7 +15,7 @@ export async function onRequest(context: any) {
     });
   }
 
-  const UPSTREAM = "https://api-hadron-pr.pages.dev";
+  const UPSTREAM = "https://api-hadron.pages.dev";
   const targetUrl = new URL(url.pathname + url.search, UPSTREAM);
 
   const headers = new Headers(request.headers);

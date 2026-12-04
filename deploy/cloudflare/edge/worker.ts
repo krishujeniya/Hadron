@@ -5,7 +5,7 @@ export interface Env {
   UPSTREAM_API?: string;
 }
 
-const UPSTREAM_DEFAULT = "https://api-hadron-pr.pages.dev";
+const UPSTREAM_DEFAULT = "https://api-hadron.pages.dev";
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",

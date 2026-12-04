@@ -17,7 +17,7 @@ export default defineConfig({
   },
   define: {
     "process.env.NEXT_PUBLIC_APP_URL": JSON.stringify(
-      process.env.VITE_APP_URL || process.env.NEXT_PUBLIC_APP_URL || "https://hadron-pr.pages.dev"
+      process.env.VITE_APP_URL || process.env.NEXT_PUBLIC_APP_URL || "https://hadron.pages.dev"
     ),
     "process.env.NEXT_PUBLIC_API_BASE_URL": JSON.stringify(
       process.env.VITE_API_BASE_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "https://hadron.krishujeniya.workers.dev"
