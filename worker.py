@@ -50,10 +50,10 @@ def _bootstrap(env) -> None:
 
     hyperdrive = getattr(env, "HYPERDRIVE", None)
     if hyperdrive is not None:
-        os.environ["DATABASE_URL"] = hyperdrive.connection_string
+        os.environ["DATABASE_URL"] = hyperdrive.connectionString
     tiger = getattr(env, "HYPERDRIVE_TIGER", None)
     if tiger is not None:
-        os.environ["TIGER_DATABASE_URL"] = tiger.connection_string
+        os.environ["TIGER_DATABASE_URL"] = tiger.connectionString
 
 
 class Default(WorkerEntrypoint):
