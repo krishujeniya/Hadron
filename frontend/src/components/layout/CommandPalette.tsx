@@ -267,7 +267,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                     <span className="text-base shrink-0" aria-hidden="true">
                       {item.icon}
                     </span>
-                    <span className="truncate break-words">{item.label}</span>
+                    <span className="truncate wrap-break-word">{item.label}</span>
                   </div>
                   <span
                     className={`text-[10px] font-mono uppercase tracking-wider shrink-0 px-1.5 py-0.5 rounded border ml-2 ${

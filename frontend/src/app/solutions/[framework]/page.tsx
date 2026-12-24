@@ -344,12 +344,12 @@ export default async function SolutionDetailPage({
       <div className="space-y-4 min-w-0">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-panel text-foreground border border-border font-mono max-w-full">
           <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
-          <span className="break-words">{solution.badge}</span>
+          <span className="wrap-break-word">{solution.badge}</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl md:text-5xl font-semibold tracking-tight text-foreground break-words">
+        <h1 className="text-2xl sm:text-3xl md:text-5xl font-semibold tracking-tight text-foreground wrap-break-word">
           {solution.title}
         </h1>
-        <p className="text-base sm:text-lg md:text-xl text-muted max-w-3xl leading-relaxed break-words">
+        <p className="text-base sm:text-lg md:text-xl text-muted max-w-3xl leading-relaxed wrap-break-word">
           {solution.subtitle}
         </p>
         <div className="pt-2 flex flex-wrap items-center gap-3 sm:gap-4">
@@ -370,7 +370,7 @@ export default async function SolutionDetailPage({
 
       {/* Architecture Highlights */}
       <div className="space-y-6 min-w-0">
-        <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground border-b border-separator pb-3 break-words">
+        <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground border-b border-separator pb-3 wrap-break-word">
           Specialist agent capabilities
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 min-w-0">
@@ -379,13 +379,13 @@ export default async function SolutionDetailPage({
               key={idx}
               className="p-4 sm:p-5 rounded-xl border border-border bg-surface hover:border-muted/50 transition-colors space-y-2 shadow-sm min-w-0"
             >
-              <div className="text-[11px] text-accent font-medium font-semibold break-words">
+              <div className="text-[11px] text-accent font-medium font-semibold wrap-break-word">
                 {feat.agent}
               </div>
-              <h3 className="text-base font-semibold text-foreground break-words">
+              <h3 className="text-base font-semibold text-foreground wrap-break-word">
                 {feat.title}
               </h3>
-              <p className="text-xs text-muted leading-relaxed break-words">
+              <p className="text-xs text-muted leading-relaxed wrap-break-word">
                 {feat.desc}
               </p>
             </div>
@@ -395,7 +395,7 @@ export default async function SolutionDetailPage({
 
       {/* Real-World Diff Finding Example */}
       <div className="space-y-4 min-w-0 max-w-full">
-        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground border-b border-separator pb-3 font-mono break-words">
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground border-b border-separator pb-3 font-mono wrap-break-word">
           Automated finding detection preview
         </h2>
         <div className="rounded-xl border border-border bg-surface overflow-hidden shadow-sm min-w-0 max-w-full">
@@ -409,7 +409,7 @@ export default async function SolutionDetailPage({
             <pre className="whitespace-pre-wrap break-all min-w-0 max-w-full">{solution.exampleDiff.code}</pre>
           </div>
           <div className="p-3.5 sm:p-4 bg-err/5 border-t border-border space-y-2 min-w-0">
-            <div className="text-xs font-bold text-err flex items-center gap-1.5 break-words">
+            <div className="text-xs font-bold text-err flex items-center gap-1.5 wrap-break-word">
               <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
                 <line x1="12" y1="9" x2="12" y2="13" />
@@ -417,7 +417,7 @@ export default async function SolutionDetailPage({
               </svg>
               <span>{solution.exampleDiff.finding}</span>
             </div>
-            <div className="text-xs text-foreground/90 font-medium flex flex-wrap items-center gap-1.5 break-words">
+            <div className="text-xs text-foreground/90 font-medium flex flex-wrap items-center gap-1.5 wrap-break-word">
               <span className="font-semibold text-accent shrink-0">Recommendation:</span>
               <span>{solution.exampleDiff.recommendation}</span>
             </div>

@@ -129,7 +129,7 @@ function HITLQueueContent() {
                       Needs sign-off
                     </span>
                   </div>
-                  <div className="text-sm text-foreground/90 leading-snug break-words">
+                  <div className="text-sm text-foreground/90 leading-snug wrap-break-word">
                     {h.escalation_reason}
                   </div>
                   <div className="text-xs text-muted font-mono flex flex-wrap items-center gap-2 min-w-0">

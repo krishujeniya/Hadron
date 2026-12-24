@@ -28,8 +28,8 @@ export default function HealthPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-4 min-w-0">
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight break-words">System Health & Capability</h1>
-          <p className="text-xs sm:text-sm text-muted break-words mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight wrap-break-word">System Health & Capability</h1>
+          <p className="text-xs sm:text-sm text-muted wrap-break-word mt-1">
             Live telemetry distinguishing HTTP process availability from operational review execution capability.
           </p>
         </div>

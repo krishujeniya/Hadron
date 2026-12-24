@@ -162,7 +162,7 @@ export default function ReviewDetailPage() {
               <span>•</span>
               <span title="Head commit SHA">{review.head_commit_sha.slice(0, 8)}</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground break-words">
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground wrap-break-word">
               {review.pr_title || `Pull request #${review.pr_number}`}
             </h1>
           </div>
@@ -214,7 +214,7 @@ export default function ReviewDetailPage() {
         </div>
 
         {copyStatus && (
-          <p role="status" className="text-xs text-accent transition-opacity break-words">
+          <p role="status" className="text-xs text-accent transition-opacity wrap-break-word">
             {copyStatus}
           </p>
         )}

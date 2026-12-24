@@ -243,11 +243,11 @@ ${currentDiff.findings
         <div className="rounded-3xl border border-border bg-surface p-4 sm:p-8 space-y-6 shadow-xl min-w-0 max-w-full overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6 min-w-0">
             <div className="min-w-0">
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-accent/10 text-accent text-xs font-mono font-semibold mb-2 max-w-full break-words">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-accent/10 text-accent text-xs font-mono font-semibold mb-2 max-w-full wrap-break-word">
                 Illustrative playground · No sign-up required
               </div>
-              <h2 className="text-xl sm:text-2xl font-bold font-mono text-foreground break-words">Explore a sample pull request review</h2>
-              <p className="text-xs text-muted mt-1 break-words">
+              <h2 className="text-xl sm:text-2xl font-bold font-mono text-foreground wrap-break-word">Explore a sample pull request review</h2>
+              <p className="text-xs text-muted mt-1 wrap-break-word">
                 Choose a prepared sample to explore illustrative findings. This playground does not run a live review or access your repositories.
               </p>
             </div>
@@ -313,7 +313,7 @@ ${currentDiff.findings
               <div className="flex items-center justify-between pb-3 border-b border-border text-xs font-mono min-w-0">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="font-semibold text-foreground shrink-0">Verdict:</span>
-                  <span className="px-2 py-0.5 rounded bg-err/20 text-err text-[11px] font-bold border border-err/30 break-words">
+                  <span className="px-2 py-0.5 rounded bg-err/20 text-err text-[11px] font-bold border border-err/30 wrap-break-word">
                     {currentDiff.verdict}
                   </span>
                 </div>
@@ -339,12 +339,12 @@ ${currentDiff.findings
                       className="rounded-xl border border-border bg-surface p-3.5 space-y-2 text-xs min-w-0"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono font-bold text-foreground break-words min-w-0 flex-1">{f.title}</span>
+                        <span className="font-mono font-bold text-foreground wrap-break-word min-w-0 flex-1">{f.title}</span>
                         <span className="px-1.5 py-0.5 rounded bg-panel font-mono text-[10px] text-muted uppercase shrink-0">
                           {f.agent}
                         </span>
                       </div>
-                      <p className="text-muted leading-relaxed break-words">{f.description}</p>
+                      <p className="text-muted leading-relaxed wrap-break-word">{f.description}</p>
                       <div className="text-[11px] font-mono text-muted/80 bg-bg px-2.5 py-1.5 rounded-lg border border-border/60 break-all min-w-0">
                         {f.file}:{f.line}
                       </div>
@@ -362,8 +362,8 @@ ${currentDiff.findings
       {/* ------------------------------------------------------------------ */}
       <section id="how-it-works" className="px-3 sm:px-6 max-w-6xl mx-auto scroll-mt-24 space-y-10 sm:space-y-12 min-w-0 max-w-full">
         <div className="text-center max-w-2xl mx-auto space-y-3 min-w-0">
-          <h2 className="text-2xl sm:text-3xl font-extrabold font-mono text-foreground break-words">How Hadron works</h2>
-          <p className="text-xs sm:text-sm text-muted break-words">
+          <h2 className="text-2xl sm:text-3xl font-extrabold font-mono text-foreground wrap-break-word">How Hadron works</h2>
+          <p className="text-xs sm:text-sm text-muted wrap-break-word">
             From webhook receipt to GitHub comment, every pull request passes through an isolated, multi-stage pipeline.
           </p>
         </div>
@@ -373,8 +373,8 @@ ${currentDiff.findings
             <div className="w-8 h-8 rounded-lg bg-panel border border-border flex items-center justify-center font-mono font-bold text-xs text-accent">
               01
             </div>
-            <h3 className="font-bold text-sm font-mono text-foreground break-words">Webhook ingestion</h3>
-            <p className="text-xs text-muted leading-relaxed break-words">
+            <h3 className="font-bold text-sm font-mono text-foreground wrap-break-word">Webhook ingestion</h3>
+            <p className="text-xs text-muted leading-relaxed wrap-break-word">
               GitHub sends a pull request webhook. Hadron verifies the HMAC-SHA256 signature, enforces idempotency, and queues the review job.
             </p>
           </div>
@@ -383,8 +383,8 @@ ${currentDiff.findings
             <div className="w-8 h-8 rounded-lg bg-panel border border-border flex items-center justify-center font-mono font-bold text-xs text-accent">
               02
             </div>
-            <h3 className="font-bold text-sm font-mono text-foreground break-words">AST & context extraction</h3>
-            <p className="text-xs text-muted leading-relaxed break-words">
+            <h3 className="font-bold text-sm font-mono text-foreground wrap-break-word">AST & context extraction</h3>
+            <p className="text-xs text-muted leading-relaxed wrap-break-word">
               We extract git diff hunks and parse the Abstract Syntax Tree. Caller graphs and touched types are resolved before invoking models.
             </p>
           </div>
@@ -393,8 +393,8 @@ ${currentDiff.findings
             <div className="w-8 h-8 rounded-lg bg-panel border border-border flex items-center justify-center font-mono font-bold text-xs text-accent">
               03
             </div>
-            <h3 className="font-bold text-sm font-mono text-foreground break-words">Four parallel agents</h3>
-            <p className="text-xs text-muted leading-relaxed break-words">
+            <h3 className="font-bold text-sm font-mono text-foreground wrap-break-word">Four parallel agents</h3>
+            <p className="text-xs text-muted leading-relaxed wrap-break-word">
               Security, Code Quality, Test Coverage, and Documentation agents analyze the diff concurrently in isolated, sandboxed environments.
             </p>
           </div>
@@ -403,8 +403,8 @@ ${currentDiff.findings
             <div className="w-8 h-8 rounded-lg bg-panel border border-border flex items-center justify-center font-mono font-bold text-xs text-accent">
               04
             </div>
-            <h3 className="font-bold text-sm font-mono text-foreground break-words">Aggregated verdict</h3>
-            <p className="text-xs text-muted leading-relaxed break-words">
+            <h3 className="font-bold text-sm font-mono text-foreground wrap-break-word">Aggregated verdict</h3>
+            <p className="text-xs text-muted leading-relaxed wrap-break-word">
               A judge node deduplicates findings, scores overall confidence, posts actionable inline comments to GitHub, or routes to human review.
             </p>
           </div>
@@ -416,8 +416,8 @@ ${currentDiff.findings
       {/* ------------------------------------------------------------------ */}
       <section id="integrations" className="px-3 sm:px-6 max-w-6xl mx-auto scroll-mt-24 space-y-8 min-w-0 max-w-full">
         <div className="text-center max-w-2xl mx-auto space-y-3 min-w-0">
-          <h2 className="text-2xl sm:text-3xl font-extrabold font-mono text-foreground break-words">Works with your developer stack</h2>
-          <p className="text-xs sm:text-sm text-muted break-words">
+          <h2 className="text-2xl sm:text-3xl font-extrabold font-mono text-foreground wrap-break-word">Works with your developer stack</h2>
+          <p className="text-xs sm:text-sm text-muted wrap-break-word">
             Integrates with GitHub pull-request events once your GitHub App, webhooks, and provider configuration are in place.
           </p>
         </div>
@@ -425,24 +425,24 @@ ${currentDiff.findings
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 min-w-0">
           <div className="rounded-2xl border border-border bg-surface p-4 sm:p-6 space-y-3 min-w-0">
             <div className="font-mono text-xs font-semibold text-accent uppercase">Native App</div>
-            <h3 className="font-bold text-base font-mono text-foreground break-words">GitHub App</h3>
-            <p className="text-xs text-muted leading-relaxed break-words">
+            <h3 className="font-bold text-base font-mono text-foreground wrap-break-word">GitHub App</h3>
+            <p className="text-xs text-muted leading-relaxed wrap-break-word">
               Configure GitHub integration for selected repositories. With the required permissions, Hadron can post pull-request findings.
             </p>
           </div>
 
           <div className="rounded-2xl border border-border bg-surface p-4 sm:p-6 space-y-3 min-w-0">
             <div className="font-mono text-xs font-semibold text-accent uppercase">CI Pipeline</div>
-            <h3 className="font-bold text-base font-mono text-foreground break-words">GitHub Actions</h3>
-            <p className="text-xs text-muted leading-relaxed break-words">
+            <h3 className="font-bold text-base font-mono text-foreground wrap-break-word">GitHub Actions</h3>
+            <p className="text-xs text-muted leading-relaxed wrap-break-word">
               Trigger reviews inside your existing CI workflow. Enforce blocking gates before deployment pipelines execute.
             </p>
           </div>
 
           <div className="rounded-2xl border border-border bg-surface p-4 sm:p-6 space-y-3 min-w-0">
             <div className="font-mono text-xs font-semibold text-accent uppercase">REST & Webhooks</div>
-            <h3 className="font-bold text-base font-mono text-foreground break-words">Custom Webhooks</h3>
-            <p className="text-xs text-muted leading-relaxed break-words">
+            <h3 className="font-bold text-base font-mono text-foreground wrap-break-word">Custom Webhooks</h3>
+            <p className="text-xs text-muted leading-relaxed wrap-break-word">
               RESTful APIs and webhook subscriptions allow engineering platforms to stream review telemetry into internal dashboards.
             </p>
           </div>
@@ -454,11 +454,11 @@ ${currentDiff.findings
       {/* ------------------------------------------------------------------ */}
       <section id="solutions" className="px-3 sm:px-6 max-w-6xl mx-auto scroll-mt-24 space-y-8 min-w-0 max-w-full">
         <div className="text-center max-w-2xl mx-auto space-y-3 min-w-0">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-accent/10 text-accent text-xs font-mono font-semibold max-w-full break-words">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-accent/10 text-accent text-xs font-mono font-semibold max-w-full wrap-break-word">
             Dedicated framework analyzers
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold font-mono text-foreground break-words">Specialized solutions by stack</h2>
-          <p className="text-xs sm:text-sm text-muted break-words">
+          <h2 className="text-2xl sm:text-3xl font-extrabold font-mono text-foreground wrap-break-word">Specialized solutions by stack</h2>
+          <p className="text-xs sm:text-sm text-muted wrap-break-word">
             Static analysis rules crafted for your specific runtime, framework conventions, and concurrency models.
           </p>
         </div>
@@ -544,33 +544,33 @@ ${currentDiff.findings
       <section id="security" className="px-3 sm:px-6 max-w-6xl mx-auto scroll-mt-24 min-w-0 max-w-full">
         <div className="rounded-3xl border border-border bg-surface p-4 sm:p-8 md:p-10 space-y-8 min-w-0 max-w-full">
           <div className="max-w-2xl space-y-3 min-w-0">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-accent/10 text-accent text-xs font-mono font-semibold max-w-full break-words">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-accent/10 text-accent text-xs font-mono font-semibold max-w-full wrap-break-word">
               Data protection & privacy
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold font-mono text-foreground break-words">Security in plain English</h2>
-            <p className="text-xs sm:text-sm text-muted break-words">
+            <h2 className="text-2xl sm:text-3xl font-extrabold font-mono text-foreground wrap-break-word">Security in plain English</h2>
+            <p className="text-xs sm:text-sm text-muted wrap-break-word">
               Hadron needs repository access to review pull requests. Permissions, retention, and provider behavior depend on the setup you configure.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 min-w-0">
             <div className="space-y-2 min-w-0">
-              <h3 className="font-bold text-sm font-mono text-foreground break-words">Scoped GitHub integration</h3>
-              <p className="text-xs text-muted leading-relaxed break-words">
+              <h3 className="font-bold text-sm font-mono text-foreground wrap-break-word">Scoped GitHub integration</h3>
+              <p className="text-xs text-muted leading-relaxed wrap-break-word">
                 Reviews inspect pull-request changes and may retrieve related repository context. Keep GitHub permissions scoped to the required repositories and actions.
               </p>
             </div>
 
             <div className="space-y-2 min-w-0">
-              <h3 className="font-bold text-sm font-mono text-foreground break-words">Provider-aware data handling</h3>
-              <p className="text-xs text-muted leading-relaxed break-words">
+              <h3 className="font-bold text-sm font-mono text-foreground wrap-break-word">Provider-aware data handling</h3>
+              <p className="text-xs text-muted leading-relaxed wrap-break-word">
                 Code may be sent to a configured model provider. Check its retention terms, training controls, and regional settings before connecting private code.
               </p>
             </div>
 
             <div className="space-y-2 min-w-0">
-              <h3 className="font-bold text-sm font-mono text-foreground break-words">Deployment boundaries</h3>
-              <p className="text-xs text-muted leading-relaxed break-words">
+              <h3 className="font-bold text-sm font-mono text-foreground wrap-break-word">Deployment boundaries</h3>
+              <p className="text-xs text-muted leading-relaxed wrap-break-word">
                 Hadron includes validation and security controls. Verify worker isolation, network policies, secrets, and storage for your own deployment.
               </p>
             </div>
@@ -614,8 +614,8 @@ ${currentDiff.findings
       {/* ------------------------------------------------------------------ */}
       <section id="faq" className="px-3 sm:px-6 max-w-4xl mx-auto scroll-mt-24 space-y-8 min-w-0 max-w-full">
         <div className="text-center space-y-3 min-w-0">
-          <h2 className="text-2xl sm:text-3xl font-extrabold font-mono text-foreground break-words">Frequently asked questions</h2>
-          <p className="text-xs sm:text-sm text-muted break-words">Direct answers to technical and operational questions.</p>
+          <h2 className="text-2xl sm:text-3xl font-extrabold font-mono text-foreground wrap-break-word">Frequently asked questions</h2>
+          <p className="text-xs sm:text-sm text-muted wrap-break-word">Direct answers to technical and operational questions.</p>
         </div>
 
         <div className="space-y-4 min-w-0">
@@ -648,11 +648,11 @@ ${currentDiff.findings
                 className="w-full min-h-[44px] p-4 sm:p-5 text-left flex items-start sm:items-center justify-between gap-3 text-xs sm:text-sm font-mono font-semibold text-foreground hover:bg-panel/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent min-w-0"
                 aria-expanded={activeFaq === idx}
               >
-                <span className="break-words min-w-0 flex-1">{item.q}</span>
+                <span className="wrap-break-word min-w-0 flex-1">{item.q}</span>
                 <span className="text-muted shrink-0 text-base ml-2">{activeFaq === idx ? "−" : "+"}</span>
               </button>
               {activeFaq === idx && (
-                <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-1 text-xs text-muted leading-relaxed font-sans border-t border-border/40 break-words min-w-0">
+                <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-1 text-xs text-muted leading-relaxed font-sans border-t border-border/40 wrap-break-word min-w-0">
                   {item.a}
                 </div>
               )}

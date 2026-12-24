@@ -24,7 +24,7 @@ export function NonTechReviewCard({ review }: NonTechReviewCardProps) {
               {review.repo_full_name}
             </span>
           </div>
-          <h4 className="text-sm font-semibold text-foreground mt-1 line-clamp-2 break-words">
+          <h4 className="text-sm font-semibold text-foreground mt-1 line-clamp-2 wrap-break-word">
             {review.pr_title || "Untitled pull request"}
           </h4>
         </div>
@@ -35,7 +35,7 @@ export function NonTechReviewCard({ review }: NonTechReviewCardProps) {
         </div>
       </div>
 
-      <p className="text-xs text-foreground/90 leading-relaxed bg-panel p-2.5 rounded-lg border border-border break-words">
+      <p className="text-xs text-foreground/90 leading-relaxed bg-panel p-2.5 rounded-lg border border-border wrap-break-word">
         <span className="text-muted font-medium">Review status: </span>
         {summary.impact}
       </p>

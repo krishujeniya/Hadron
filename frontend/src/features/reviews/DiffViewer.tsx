@@ -408,7 +408,7 @@ export function DiffViewer({ diff, findings = [] }: DiffViewerProps) {
                                   </span>
                                 )}
                               </div>
-                              <div className="text-xs font-medium text-foreground break-words">
+                              <div className="text-xs font-medium text-foreground wrap-break-word">
                                 {finding.summary}
                               </div>
                               {finding.suggestion && (

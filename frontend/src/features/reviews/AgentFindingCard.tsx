@@ -34,7 +34,7 @@ export function FindingCard({ finding, index }: { finding: Finding; index?: numb
         </span>
       </div>
 
-      <h3 className="text-sm font-medium leading-relaxed break-words text-foreground min-w-0">
+      <h3 className="text-sm font-medium leading-relaxed wrap-break-word text-foreground min-w-0">
         {finding.summary}
       </h3>
 

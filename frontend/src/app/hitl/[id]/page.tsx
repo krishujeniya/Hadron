@@ -38,7 +38,7 @@ export default function HITLDetailPage() {
         <svg className="w-4 h-4 text-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
         </svg>
-        <div className="min-w-0 flex-1 break-words">
+        <div className="min-w-0 flex-1 wrap-break-word">
           <span className="font-semibold text-foreground">Consequential Decision Gate: </span>
           Decisions recorded here are binding human determinations permanently attributed to your authenticated identity. Once submitted, decisions cannot be edited or overridden. Submitting does not merge the pull request.
         </div>
@@ -52,7 +52,7 @@ export default function HITLDetailPage() {
               <h1 className="text-xl font-bold text-foreground mt-1 font-sans break-all">
                 {data.repo_full_name} #{data.pr_number}
               </h1>
-              <p className="text-sm text-muted mt-1 break-words">{data.escalation_reason}</p>
+              <p className="text-sm text-muted mt-1 wrap-break-word">{data.escalation_reason}</p>
               <a
                 href={prUrl}
                 target="_blank"
@@ -83,7 +83,7 @@ export default function HITLDetailPage() {
               <div className="text-xs normal-case tracking-normal text-muted font-mono mb-2">
                 Human reason {data.reviewer_id ? `· by ${data.reviewer_id}` : ""}
               </div>
-              <p className="text-sm whitespace-pre-wrap break-words text-foreground">{data.human_reason}</p>
+              <p className="text-sm whitespace-pre-wrap wrap-break-word text-foreground">{data.human_reason}</p>
             </div>
           )}
         </div>

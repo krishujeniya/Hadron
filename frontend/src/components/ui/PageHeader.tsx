@@ -27,11 +27,11 @@ export function PageHeader({
     >
       <div className="min-w-0 flex-1">
         {tag && <p className="hm-page-overline text-xs font-medium text-muted mb-2">{tag}</p>}
-        <h1 className="hm-page-title text-2xl sm:text-3xl font-bold tracking-tight text-foreground break-words">
+        <h1 className="hm-page-title text-2xl sm:text-3xl font-bold tracking-tight text-foreground wrap-break-word">
           {title}
         </h1>
         {description && (
-          <div className="hm-page-description mt-1.5 text-sm text-muted max-w-2xl leading-relaxed break-words">
+          <div className="hm-page-description mt-1.5 text-sm text-muted max-w-2xl leading-relaxed wrap-break-word">
             {description}
           </div>
         )}
