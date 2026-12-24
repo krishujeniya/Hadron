@@ -106,7 +106,7 @@ The repository maintains full dual-target compatibility:
 |---|---|---|---|---|
 | **GitHub Pages** | `npm run build:pages` | `frontend/dist/` | `frontend/vite.config.ts` | Static SPA bundle with base `/Hadron/` |
 | **Vercel Frontend** | `npm run build` | `frontend/.next/` | `frontend/next.config.mjs` | Server-rendered Next.js 15 application |
-| **Cloudflare Backend** | `wrangler deploy` | Edge runtime | `wrangler.jsonc` | Cloudflare Edge backend entrypoint |
+| **Cloudflare Backend** | `wrangler deploy` | Edge runtime | `deploy/cloudflare/wrangler.jsonc` | Cloudflare Python Worker entrypoint |
 
 ---
 

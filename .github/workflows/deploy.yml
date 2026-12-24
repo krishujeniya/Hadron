@@ -49,7 +49,7 @@ jobs:
         if: steps.check-secrets.outputs.has_secrets == 'true'
         run: |
           mkdir -p /tmp/hadron-worker
-          cp worker.py pyproject.toml wrangler.jsonc /tmp/hadron-worker/
+          cp deploy/cloudflare/worker.py deploy/cloudflare/wrangler.jsonc pyproject.toml /tmp/hadron-worker/
           cp -r backend /tmp/hadron-worker/
           find /tmp/hadron-worker/backend -name "__pycache__" -type d -exec rm -rf {} + 2>/dev/null || true
 
@@ -110,7 +110,7 @@ jobs:
           print(json.dumps({n: os.environ[n] for n in names if os.environ.get(n)}))
           PYEOF
           if [ -s /tmp/hadron-secrets.json ] && [ "$(cat /tmp/hadron-secrets.json)" != "{}" ]; then
-            npx wrangler@4 secret bulk /tmp/hadron-secrets.json --config wrangler.jsonc
+            npx wrangler@4 secret bulk /tmp/hadron-secrets.json --config deploy/cloudflare/wrangler.jsonc
           else
             echo "::warning::No backend secrets found in repo secrets; worker will run without them."
           fi

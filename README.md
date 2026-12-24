@@ -179,6 +179,9 @@ Hadron/
 │   ├── package.json          # Node dependencies
 │   └── .env.example          # Frontend environment variables
 ├── deploy/                   # All Docker and cloud deployment configs
+│   ├── cloudflare/
+│   │   ├── worker.py         # Python Worker entrypoint (ASGI)
+│   │   └── wrangler.jsonc    # Worker deployment config
 │   ├── docker/
 │   │   ├── backend.Dockerfile
 │   │   └── frontend.Dockerfile
@@ -192,8 +195,6 @@ Hadron/
 ├── .gitignore                # Clean combined gitignore rules
 ├── LICENSE                   # MIT License
 ├── Makefile                  # Unified commands (make dev, make test, make build)
-├── worker.py                 # Cloudflare Python Worker entrypoint (ASGI)
-├── wrangler.jsonc            # Cloudflare Worker deployment config
 └── README.md                 # Architecture overview and quickstart
 ```
 

@@ -9,7 +9,13 @@ from the bindings before the application is imported.
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, _here)
+_repo_root = os.path.abspath(os.path.join(_here, os.pardir, os.pardir))
+if not os.path.isdir(os.path.join(_here, "backend")) and os.path.isdir(
+    os.path.join(_repo_root, "backend")
+):
+    sys.path.insert(0, _repo_root)
 
 from workers import WorkerEntrypoint, asgi
 
