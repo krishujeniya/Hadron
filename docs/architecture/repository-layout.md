@@ -6,7 +6,8 @@ Hadron has one Python application package, one Next.js application, and a persis
 
 ```text
 Hadron/
-├── api/index.py                 Vercel ASGI adapter
+├── worker.py                    Cloudflare Python Worker (ASGI) entrypoint
+├── wrangler.jsonc               Cloudflare Worker deployment config
 ├── backend/                     Importable Python application and worker
 │   ├── api/                     HTTP adapters and response schemas
 │   ├── agents/                  Review agents and their contracts
@@ -52,7 +53,7 @@ Hadron/
 └── .github/workflows/           CI and manual production readiness checks
 ```
 
-The abbreviated tree shows responsibilities, not every backend package. The tracked tree is the authority for filenames. Root Docker/Compose files, Python manifests, npm manifests and Vercel entrypoints stay where their tools and deployment configurations expect them.
+The abbreviated tree shows responsibilities, not every backend package. The tracked tree is the authority for filenames. Root Dockerfiles, Compose files, Python manifests, npm manifests and the Cloudflare Worker entrypoints (`worker.py`, `wrangler.jsonc`) stay where their tools and deployment configurations expect them.
 
 ## Dependency direction
 

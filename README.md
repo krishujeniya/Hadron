@@ -169,9 +169,6 @@ Hadron/
 │   ├── models/               # Domain and database models
 │   ├── agents/               # Four specialist analysis sub-agents
 │   ├── orchestrator/         # Multi-agent LangGraph workflow engine
-│   ├── pyproject.toml        # Backend dependencies & toolchain
-│   ├── requirements.txt      # Dependency lock
-│   ├── .env.example          # Backend environment variables
 │   └── main.py               # Application entrypoint & health probe
 ├── frontend/                 # Self-contained Next.js 15 dashboard
 │   ├── public/               # Static assets & ulogo branding
@@ -187,7 +184,7 @@ Hadron/
 │   │   └── frontend.Dockerfile
 │   ├── docker-compose.yml    # Production compose topology
 │   ├── docker-compose.dev.yml# Local dev compose topology
-│   └── cloudflare/           # Cloudflare Worker and Edge configs
+│   └── hosting/              # Generic PaaS process manifest (Procfile)
 ├── docs/                     # Architecture, runbooks, security, deployment
 ├── scripts/                  # Operational tools and verification scripts
 ├── supabase/                 # Database migrations and schema definitions
@@ -195,6 +192,8 @@ Hadron/
 ├── .gitignore                # Clean combined gitignore rules
 ├── LICENSE                   # MIT License
 ├── Makefile                  # Unified commands (make dev, make test, make build)
+├── worker.py                 # Cloudflare Python Worker entrypoint (ASGI)
+├── wrangler.jsonc            # Cloudflare Worker deployment config
 └── README.md                 # Architecture overview and quickstart
 ```
 
@@ -225,7 +224,7 @@ Hadron implements an enterprise multi-stage container strategy designed around c
 
 ### Multi-stage build design
 
-- **Root `Dockerfile` (Backend & Worker):**
+- **`deploy/docker/backend.Dockerfile` (Backend & Worker):**
   - **Stage 1 (`builder`):** Compiles native C dependencies (`build-essential`, `libpq-dev`), leverages `uv` for fast package resolution, and pre-compiles wheels.
   - **Stage 2 (`runtime`):** Minimal `python:3.11-slim` image containing only `libpq5` runtime libraries. Creates an unprivileged system user (`hadron`, UID 1000). The entrypoint (`/app/scripts/entrypoint.sh`) dynamically executes either `api`, `worker`, or `combined` commands without privilege escalation.
   - **Healthcheck:** Probes `/health/live` with 30s intervals and 5s timeout.
