@@ -499,7 +499,7 @@ async def init_tiger_schema() -> None:
     Creates the Tiger Cloud asyncpg pool and runs the full schema DDL.
 
     Called once at startup from main.py lifespan, after init_db().
-    Reads the SQL migration from scripts/migrations/2026-06-tiger-init.sql
+    Reads the SQL migration from backend/scripts/migrations/2026-06-tiger-init.sql
     and executes it idempotently (all statements use IF NOT EXISTS).
 
     The pool is stored at module level (_tiger_pool) and retrieved via
@@ -559,7 +559,7 @@ async def init_tiger_schema() -> None:
 
     # Run the idempotent migration SQL using robust comment-aware parsing.
     migration_path = (
-        pathlib.Path(__file__).resolve().parent.parent.parent
+        pathlib.Path(__file__).resolve().parent.parent
         / "scripts" / "migrations" / "2026-06-tiger-init.sql"
     )
     if migration_path.exists():
