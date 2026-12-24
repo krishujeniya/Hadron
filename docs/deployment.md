@@ -1,7 +1,8 @@
 # Deployment Guide — Hadron
 
 > Operational Runbook for Production Deployment, Health Verification, and Rollbacks.
-> Standardized across the project suite in conformance with deployment engineering patterns.
+> Production runs entirely on Cloudflare. Docker Compose is retained for local
+> development and self-hosted evaluation only — it is not a production target.
 
 ---
 
@@ -9,103 +10,174 @@
 
 **Application Type**: Autonomous PR Review Agent & Evaluation Platform
 
-### Declared Service Topology
-- **`hadron_api`**: FastAPI PR review API & webhook server (Port: `8000`)
-- **`hadron_redis`**: Redis 7 persistent queue store (Port: `6379`)
-- **`hadron_frontend`**: Next.js UI (Port: `3000`)
+### Cloudflare Production Topology
 
-All services are orchestrated via `docker-compose.yml` with isolated internal bridge networking, non-root system users (uid 1001), and layer-cached multi-stage container builds.
+| Component | Cloudflare primitive | Role |
+|---|---|---|
+| `hadron` | Python Worker (`deploy/cloudflare/worker.py`) | FastAPI API + webhook receiver + **queue consumer** + **cron handler** |
+| `hadron-state` | TypeScript Worker + Durable Object (`deploy/cloudflare/state/`) | Redis-equivalent state (idempotency, receipts, status cache, counters, heartbeats, accepted-job tracker) + Queue producer |
+| `hadron-reviews` | Cloudflare Queue | Review job transport (replaces ARQ/Redis queue) |
+| `hadron-reviews-dlq` | Cloudflare Queue (dead letter) | Poison-message quarantine after `max_retries` |
+| `hadron-frontend` | Cloudflare Pages (`frontend/`, Vite build + Pages Functions) | Dashboard SPA + `/api/*` proxy to the Worker |
+| Postgres / Tiger Cloud | Hyperdrive bindings (`HYPERDRIVE`, `HYPERDRIVE_TIGER`) | `DATABASE_URL` / `TIGER_DATABASE_URL` injection |
+
+State backend selection is controlled by `STATE_BACKEND`:
+- `cloudflare` (production): all Redis-client operations route through the
+  `hadron-state` service over HTTPS; jobs go through `hadron-reviews`.
+- `redis` (local dev / docker): real Redis + ARQ worker, unchanged.
+
+### Local Development Topology (Docker Compose — dev only)
+
+`deploy/docker-compose.dev.yml` runs `api`, `worker` (ARQ), `redis`,
+`timescaledb`, and `frontend` for local development. `deploy/docker-compose.yml`
+is the hardened single-host/self-hosted variant. Neither is the production
+deployment path.
 
 ---
 
 ## 2. Environment Configuration
 
-Supply environment variables via a secure `.env` file (or CI/CD secrets manager). Never commit plaintext credentials to Git.
+Secrets are injected via `wrangler secret` / GitHub Actions secrets — never
+committed. `deploy/cloudflare/wrangler.jsonc` `vars` hold non-secret config.
 
-### Key Environment Variables
-- `DATABASE_URL`
-- `REDIS_URL`
-- `GITHUB_TOKEN`
-- `PORT`
+### Worker secrets (set via `wrangler secret bulk` in CI)
+
+- `GITHUB_WEBHOOK_SECRET`, `GITHUB_TOKEN`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`
+- `DATABASE_URL`/`TIGER_DATABASE_URL` are **not** secrets here — Hyperdrive
+  bindings supply `connectionString` at runtime.
+- `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `NVIDIA_API_KEY`
+- `API_KEY`, `STATE_API_KEY` (shared with `hadron-state`), model/pool tunables
+
+### State service secret
+
+- `STATE_API_KEY` on `hadron-state` — the Python Worker's `CfStateClient`
+  sends it as `X-Hadron-State-Key`; the service rejects unauthenticated calls.
+
+### Non-secret vars (wrangler.jsonc)
+
+- `STATE_BACKEND=cloudflare`, `HADRON_STATE_URL=https://hadron-state.<subdomain>.workers.dev`
+- `APP_ENV`, `LOG_LEVEL`, queue consumer settings, cron `*/5 * * * *`
+
+For local dev, `backend/.env.example` documents the `redis` backend variables.
 
 ---
 
 ## 3. Deployment Procedures
 
-### Method A: Single-Host / VPS Deployment (Docker Compose)
+### Method A: CI/CD (canonical — GitHub Actions)
 
-1. **Clone repository on host**:
-   ```bash
-   git clone https://github.com/krishujeniya/Hadron.git
-   cd Hadron
-   ```
+`.github/workflows/deploy.yml` runs after a green CI on `main` (or manual
+dispatch) and deploys three jobs in order:
 
-2. **Configure environment**:
-   ```bash
-   cp backend/.env.example .env # edit with production secrets
-   ```
+1. **`deploy-cloudflare`** — stages `deploy/cloudflare/{worker.py,wrangler.jsonc}`
+   + `backend/` + `pyproject.toml` into a flat bundle, runs `pywrangler sync`,
+   `wrangler deploy`, then `wrangler secret bulk`.
+2. **`deploy-state`** — creates `hadron-reviews` + `hadron-reviews-dlq` queues,
+   deploys `hadron-state`, sets its `STATE_API_KEY` secret.
+3. **`deploy-frontend`** — `npm ci` + `npm run build:pages` (Vite → `dist/`),
+   then `wrangler pages deploy dist --project-name=hadron-frontend`.
 
-3. **Start stack in detached mode**:
-   ```bash
-   docker compose up -d --build
-   ```
+Required repo secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
+`HADRON_STATE_API_KEY`, plus the backend secrets listed above. If Cloudflare
+secrets are absent the jobs skip with a notice.
 
-4. **Verify container health and logs**:
-   ```bash
-   docker compose ps
-   docker compose logs -f
-   ```
+### Method B: Manual deploy
 
-### Method B: Pre-built Container Registry Deployment (GHCR)
-
-Pre-built multi-stage production images are published automatically via GitHub Actions:
 ```bash
-docker pull ghcr.io/krishujeniya/hadron:latest
-docker run -d --restart unless-stopped -p 8000:8000 ghcr.io/krishujeniya/hadron:latest
+# State service (deploy first — the API worker depends on it)
+npx wrangler@4 queues create hadron-reviews
+npx wrangler@4 queues create hadron-reviews-dlq
+npx wrangler@4 deploy --config deploy/cloudflare/state/wrangler.jsonc
+echo "$STATE_API_KEY" | npx wrangler@4 secret put STATE_API_KEY \
+  --config deploy/cloudflare/state/wrangler.jsonc
+
+# API + consumer worker
+mkdir -p /tmp/hadron-worker
+cp deploy/cloudflare/worker.py deploy/cloudflare/wrangler.jsonc pyproject.toml /tmp/hadron-worker/
+cp -r backend /tmp/hadron-worker/
+cd /tmp/hadron-worker && uvx --from workers-py pywrangler sync && npx wrangler@4 deploy
+
+# Frontend Pages
+cd frontend && npm ci && npm run build:pages
+npx wrangler@4 pages deploy dist --project-name=hadron-frontend --branch=main
+```
+
+### Method C: Local / self-hosted (Docker Compose — non-production)
+
+```bash
+docker compose -f deploy/docker-compose.dev.yml up -d --build   # dev stack
+docker compose -f deploy/docker-compose.yml up -d --build        # self-hosted
 ```
 
 ---
 
 ## 4. Health Check & Readiness Probes
 
-### Verification Command
-Run the designated health check probe to confirm operational readiness:
 ```bash
-curl -f http://localhost:8000/health
+curl -f https://hadron.krishujeniya.workers.dev/health/live   # liveness
+curl -f https://hadron.krishujeniya.workers.dev/health/ready  # readiness (DB + state + workers)
+curl -f https://hadron-state.<subdomain>.workers.dev/health    # state service
 ```
 
-Expected HTTP Response: `200 OK`
+Expected: `200 OK`. Readiness additionally verifies an active queue consumer
+heartbeat — the consumer emits one per batch and the 5-minute cron keeps it
+fresh between batches.
 
 ---
 
 ## 5. Rollback Procedures
 
-If an anomaly, regression, or service failure is detected:
+### Cloudflare Workers
 
-### Step 1: Immediate Container Rollback
-Roll back immediately to the previous immutable release tag or SHA:
 ```bash
-# Pull previous known healthy SHA tag
-docker pull ghcr.io/krishujeniya/hadron:sha-<previous-commit-sha>
+# List deployments, then roll back to the previous version
+npx wrangler@4 deployments list --name hadron
+npx wrangler@4 rollback --name hadron
 
-# Or revert compose to previous git revision
-git checkout <previous-stable-tag>
-docker compose up -d
+npx wrangler@4 deployments list --name hadron-state
+npx wrangler@4 rollback --name hadron-state
 ```
 
-### Step 2: Verification
-Re-run the health probe to confirm traffic restoration:
+### Cloudflare Pages
+
 ```bash
-curl -f http://localhost:8000/health
+npx wrangler@4 pages deployment list --project-name=hadron-frontend
+# Roll back via the Pages dashboard or redeploy the previous dist/ bundle.
 ```
+
+### Git-level fallback
+
+Revert the merge commit on `main`; CI redeploys the previous state on the
+next green run.
 
 ---
 
-## 6. Pre-Flight & Post-Flight Quality Gates
+## 6. Queue & Failure Semantics
 
-Follow the 4-phase verification protocol before declaring a release complete:
+- **Producer**: webhook → `enqueue_review_job` → `hadron-state /enqueue` →
+  `hadron-reviews` queue. Idempotency keys, receipts, queue-depth backpressure,
+  and per-tenant quotas are enforced before enqueue, backed by the Durable
+  Object state.
+- **Consumer**: the `hadron` Worker's `queue()` handler runs
+  `run_pr_review` / `ingest_repository_job`. `max_batch_size=1`,
+  `max_retries=3`, DLQ `hadron-reviews-dlq`.
+- **Retries**: transient errors requeue via `message.retry(delaySeconds)`;
+  poison messages land in the DLQ after retries are exhausted and are
+  recorded via `record_dead_letter` for operator replay.
+- **Cron**: `*/5 * * * *` scheduled handler refreshes the consumer heartbeat
+  and logs queue-health signals (oldest accepted job age, active workers).
 
-- [ ] **Code Quality**: Static inspection passed; zero lint or AST warnings.
-- [ ] **Build Reproducibility**: Container builds cleanly via multi-stage isolation without dev dependencies.
-- [ ] **Environment Validation**: All required environment variables present; secrets injected via secrets manager.
-- [ ] **Safety & Probes**: Healthcheck endpoints respond with `200 OK`; rollback target verified.
+---
+
+## 7. Pre-Flight & Post-Flight Quality Gates
+
+- [ ] **Code Quality**: `ruff check`, `tsc --noEmit`, `check_structure.py` clean.
+- [ ] **State service**: `/health` returns `{"ok":true}`; authenticated `/rpc`
+      round-trip verified.
+- [ ] **Queue**: `hadron-reviews` + `hadron-reviews-dlq` exist; consumer
+      registered on the `hadron` worker.
+- [ ] **Secrets**: `STATE_API_KEY` identical on `hadron` and `hadron-state`;
+      all backend secrets bulk-uploaded.
+- [ ] **Probes**: `/health/live` + `/health/ready` return `200`; a test PR
+      webhook produces a queued review end-to-end.
+- [ ] **Rollback**: previous Worker version and Pages deployment identified.

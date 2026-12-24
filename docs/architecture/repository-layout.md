@@ -6,14 +6,18 @@ Hadron has one Python application package, one Next.js application, and a persis
 
 ```text
 Hadron/
-├── deploy/cloudflare/            Cloudflare Python Worker entrypoint and config
+├── deploy/cloudflare/            Cloudflare production deployment
+│   ├── worker.py                 Python Worker entrypoint (API + queue consumer + cron)
+│   ├── wrangler.jsonc            Worker config (queues, crons, Hyperdrive bindings)
+│   └── state/                    hadron-state service: TS Worker + Durable Object
+│                                 (Redis-equivalent state + Queue producer)
 ├── backend/                     Importable Python application and worker
 │   ├── api/                     HTTP adapters and response schemas
 │   ├── agents/                  Review agents and their contracts
 │   ├── auth/                    Verified identities and server sessions
 │   ├── database/                Persistence, models, certificates
 │   ├── orchestrator/            Review workflow and state transitions
-│   ├── job_queue/               ARQ execution and worker heartbeat
+│   ├── job_queue/               ARQ execution (local dev), CF queue consumer, worker heartbeat
 │   ├── scripts/                 Ops scripts, one-shot migrations, DR drill
 │   ├── supabase/                Supabase CLI project and migrations
 │   ├── .env.example             Backend environment template

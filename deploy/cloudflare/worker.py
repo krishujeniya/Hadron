@@ -45,6 +45,7 @@ def _bootstrap(env) -> None:
         "WORKFLOW_TIMEOUT_SECONDS", "AGENT_TIMEOUT_SECONDS",
         "MAX_CONCURRENT_AGENTS", "TRUSTED_PROXIES",
         "REQUIRE_WORKER_FOR_READINESS",
+        "STATE_BACKEND", "HADRON_STATE_URL", "STATE_API_KEY",
     }
     for key in set(keys) | known:
         try:
@@ -71,3 +72,17 @@ class Default(WorkerEntrypoint):
 
             _ENTRYPOINT = asgi.entrypoint(app)
         return await _ENTRYPOINT.fetch(self, request)
+
+    async def queue(self, batch, env, ctx):
+        """Cloudflare Queues consumer: runs review/ingest jobs off the HTTP path."""
+        _bootstrap(env)
+        from backend.job_queue.cf_consumer import handle_queue_batch
+
+        await handle_queue_batch(batch)
+
+    async def scheduled(self, controller, env, ctx):
+        """Cron trigger: keepalive heartbeat + queue-health logging."""
+        _bootstrap(env)
+        from backend.job_queue.cf_consumer import run_scheduled_maintenance
+
+        await run_scheduled_maintenance(controller)

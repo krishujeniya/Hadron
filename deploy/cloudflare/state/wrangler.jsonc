@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hadron-state",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-04",
+  "workers_dev": true,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "HADRON_STATE",
+        "class_name": "HadronState"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_classes": ["HadronState"]
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "REVIEW_QUEUE",
+        "queue": "hadron-reviews"
+      }
+    ]
+  },
+  "observability": {
+    "enabled": true
+  }
+}

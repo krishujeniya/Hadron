@@ -95,6 +95,18 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
 
     # -------------------------------------------------------------------------
+    # State backend (Cloudflare deployment)
+    #
+    # state_backend="redis"      -> local/docker dev: real Redis via redis_url
+    # state_backend="cloudflare" -> production Worker: state lives in the
+    #                              hadron-state Durable Object service; review
+    #                              jobs go through Cloudflare Queues.
+    # -------------------------------------------------------------------------
+    state_backend: str = "redis"
+    hadron_state_url: str = ""
+    state_api_key: str = ""
+
+    # -------------------------------------------------------------------------
     # Postgres
     # -------------------------------------------------------------------------
 

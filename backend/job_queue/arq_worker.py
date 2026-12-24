@@ -222,17 +222,22 @@ async def run_pr_review(
         repo_full_name = input_data.get("repo_full_name", "")  # flat key set by webhook router
         if repo_full_name:
             try:
-                arq_redis = ctx.get("redis")
-                should_close = False
-                if arq_redis is None:
-                    arq_redis = await create_pool(RedisSettings.from_dsn(get_settings().redis_url))
-                    should_close = True
-                await arq_redis.enqueue_job(
-                    "ingest_repository_job",
-                    repo_full_name,
-                )
-                if should_close:
-                    await arq_redis.aclose()
+                if getattr(get_settings(), "state_backend", "redis") == "cloudflare":
+                    # No ARQ/Redis pool exists on Workers — enqueue via the
+                    # state service, which holds the Cloudflare Queue binding.
+                    await redis_client.enqueue_ingest_job(repo_full_name)
+                else:
+                    arq_redis = ctx.get("redis")
+                    should_close = False
+                    if arq_redis is None:
+                        arq_redis = await create_pool(RedisSettings.from_dsn(get_settings().redis_url))
+                        should_close = True
+                    await arq_redis.enqueue_job(
+                        "ingest_repository_job",
+                        repo_full_name,
+                    )
+                    if should_close:
+                        await arq_redis.aclose()
                 logger.info(
                     "ingestion_enqueued | repo=%s workflow_id=%s",
                     repo_full_name, workflow_id,
@@ -340,20 +345,30 @@ async def enqueue_review_job(
             retry_after=30,
         )
 
-    # Step 2: Connect to ARQ pool and enqueue the job
-    redis_settings = RedisSettings.from_dsn(cfg.redis_url)
+    # Step 2: push the job onto whichever queue backend is active.
+    #   state_backend="redis"      -> ARQ pool on Redis
+    #   state_backend="cloudflare" -> hadron-state service -> Cloudflare Queue
+    use_cloudflare_queue = getattr(cfg, "state_backend", "redis") == "cloudflare"
+    arq_pool: ArqRedis | None = None
     try:
-        arq_pool: ArqRedis = await create_pool(redis_settings)
-    except Exception as e:
-        raise MemoryStoreError(f"Failed to connect to queue pool: {e}", store="redis") from e
-
-    try:
-        job = await arq_pool.enqueue_job(
-            "run_pr_review",           # the worker function name (as string)
-            workflow_id,               # positional arg 1
-            input_data,                # positional arg 2
-            _job_id=workflow_id,       # ARQ job ID = workflow_id (for deduplication within ARQ)
-        )
+        if use_cloudflare_queue:
+            await redis_client.enqueue_queue_message(
+                "run_pr_review",
+                {"workflow_id": workflow_id, "input_data": input_data},
+            )
+            job = None
+        else:
+            redis_settings = RedisSettings.from_dsn(cfg.redis_url)
+            try:
+                arq_pool = await create_pool(redis_settings)
+            except Exception as e:
+                raise MemoryStoreError(f"Failed to connect to queue pool: {e}", store="redis") from e
+            job = await arq_pool.enqueue_job(
+                "run_pr_review",           # the worker function name (as string)
+                workflow_id,               # positional arg 1
+                input_data,                # positional arg 2
+                _job_id=workflow_id,       # ARQ job ID = workflow_id (for deduplication within ARQ)
+            )
         # Step 3: Persist idempotency and delivery receipt only on confirmed enqueue
         await redis_client.set_idempotency_key(workflow_id)
         await redis_client.record_job_enqueued(workflow_id)
@@ -363,10 +378,11 @@ async def enqueue_review_job(
             except Exception as e:
                 logger.warning("Failed to record delivery receipt %s: %s", delivery_id, e)
         logger.info(
-            "job_enqueued | workflow_id=%s arq_job_id=%s delivery_id=%s",
+            "job_enqueued | workflow_id=%s arq_job_id=%s delivery_id=%s backend=%s",
             workflow_id,
-            job.job_id if job else "unknown",
+            job.job_id if job else ("cf-queue" if use_cloudflare_queue else "unknown"),
             delivery_id,
+            "cloudflare" if use_cloudflare_queue else "redis",
         )
     except Exception:
         # Enqueue failed: ensure idempotency key does not block future redeliveries
@@ -377,7 +393,8 @@ async def enqueue_review_job(
             pass
         raise
     finally:
-        await arq_pool.aclose()
+        if arq_pool is not None:
+            await arq_pool.aclose()
 
 
 # =============================================================================

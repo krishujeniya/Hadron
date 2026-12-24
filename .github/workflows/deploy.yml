@@ -85,6 +85,7 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           API_KEY: ${{ secrets.API_KEY }}
+          STATE_API_KEY: ${{ secrets.HADRON_STATE_API_KEY }}
           APP_ENV: ${{ secrets.APP_ENV }}
           DB_POOL_SIZE: ${{ secrets.DB_POOL_SIZE }}
           DB_MAX_OVERFLOW: ${{ secrets.DB_MAX_OVERFLOW }}
@@ -102,7 +103,7 @@ jobs:
               "GITHUB_WEBHOOK_SECRET", "GITHUB_TOKEN", "GITHUB_CLIENT_ID",
               "GITHUB_CLIENT_SECRET", "DATABASE_URL", "TIGER_DATABASE_URL",
               "REDIS_URL", "OPENAI_API_KEY", "GEMINI_API_KEY", "NVIDIA_API_KEY",
-              "ANTHROPIC_API_KEY", "API_KEY", "DB_POOL_SIZE",
+              "ANTHROPIC_API_KEY", "API_KEY", "STATE_API_KEY", "DB_POOL_SIZE",
               "DB_MAX_OVERFLOW", "UVICORN_WORKERS", "NVIDIA_MODEL",
               "SECURITY_PROVIDER", "SECURITY_MODEL", "QUALITY_MODEL",
               "TEST_MODEL", "DOCS_MODEL",
@@ -129,3 +130,111 @@ jobs:
           done
           echo "Backend health verification timed out."
           exit 1
+
+  deploy-state:
+    name: Cloudflare State Service Deployment
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Check Cloudflare secrets
+        id: check-secrets
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_API_TOKEN" ] && [ -n "$CF_ACCOUNT_ID" ]; then
+            echo "has_secrets=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_secrets=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Cloudflare credentials not configured in repo secrets. Skipping state service deployment."
+          fi
+
+      - name: Create review queues
+        if: steps.check-secrets.outputs.has_secrets == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx -y wrangler@4 queues create hadron-reviews || true
+          npx -y wrangler@4 queues create hadron-reviews-dlq || true
+
+      - name: Deploy hadron-state worker
+        if: steps.check-secrets.outputs.has_secrets == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx -y wrangler@4 deploy --config deploy/cloudflare/state/wrangler.jsonc
+
+      - name: Set state service API key
+        if: steps.check-secrets.outputs.has_secrets == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HADRON_STATE_API_KEY: ${{ secrets.HADRON_STATE_API_KEY }}
+        run: |
+          if [ -n "$HADRON_STATE_API_KEY" ]; then
+            echo "$HADRON_STATE_API_KEY" | npx -y wrangler@4 secret put STATE_API_KEY --config deploy/cloudflare/state/wrangler.jsonc
+          else
+            echo "::warning::HADRON_STATE_API_KEY secret not set; state service will reject all calls."
+          fi
+
+  deploy-frontend:
+    name: Cloudflare Pages Frontend Deployment
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Check Cloudflare secrets
+        id: check-secrets
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_API_TOKEN" ] && [ -n "$CF_ACCOUNT_ID" ]; then
+            echo "has_secrets=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_secrets=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Cloudflare credentials not configured in repo secrets. Skipping frontend deployment."
+          fi
+
+      - name: Setup Node.js
+        if: steps.check-secrets.outputs.has_secrets == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        if: steps.check-secrets.outputs.has_secrets == 'true'
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build Pages bundle
+        if: steps.check-secrets.outputs.has_secrets == 'true'
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: https://hadron.krishujeniya.workers.dev
+          VITE_APP_URL: https://hadron-frontend.pages.dev
+        run: npm run build:pages
+
+      - name: Deploy to Cloudflare Pages
+        if: steps.check-secrets.outputs.has_secrets == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        working-directory: frontend
+        run: npx -y wrangler@4 pages deploy dist --project-name=hadron-frontend --branch=main

@@ -15,9 +15,25 @@
       "id": "d4e67fbfa660493f894a3c12152cccc8"
     }
   ],
+  "queues": {
+    "consumers": [
+      {
+        "queue": "hadron-reviews",
+        "max_batch_size": 1,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "dead_letter_queue": "hadron-reviews-dlq"
+      }
+    ]
+  },
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
   "vars": {
     "APP_ENV": "production",
-    "LOG_LEVEL": "INFO"
+    "LOG_LEVEL": "INFO",
+    "STATE_BACKEND": "cloudflare",
+    "HADRON_STATE_URL": "https://hadron-state.krishujeniya.workers.dev"
   },
   "observability": {
     "enabled": true

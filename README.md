@@ -182,13 +182,16 @@ Hadron/
 │   ├── package.json          # Node dependencies
 │   └── .env.example          # Frontend environment variables
 ├── deploy/                   # All Docker and cloud deployment configs
-│   ├── cloudflare/
-│   │   ├── worker.py         # Python Worker entrypoint (ASGI)
-│   │   └── wrangler.jsonc    # Worker deployment config
+│   ├── cloudflare/           # Cloudflare production deployment
+│   │   ├── worker.py         # Python Worker entrypoint (API + queue consumer + cron)
+│   │   ├── wrangler.jsonc    # Worker deployment config (queues, crons, Hyperdrive)
+│   │   └── state/            # hadron-state: TS Worker + Durable Object (Redis replacement)
+│   │       ├── index.ts      # State service + Queue producer
+│   │       └── wrangler.jsonc
 │   ├── docker/
 │   │   ├── backend.Dockerfile
 │   │   └── frontend.Dockerfile
-│   ├── docker-compose.yml    # Production compose topology
+│   ├── docker-compose.yml    # Self-hosted compose topology (non-production)
 │   ├── docker-compose.dev.yml# Local dev compose topology
 │   └── hosting/              # Generic PaaS process manifest (Procfile)
 ├── docs/                     # Architecture, runbooks, security, deployment
@@ -288,6 +291,10 @@ GITHUB_WEBHOOK_SECRET=your-webhook-secret
 
 ### 2. Running with Docker Compose
 
+> **Production runs on Cloudflare** (Workers + Queues + Durable Objects + Pages)
+> via `.github/workflows/deploy.yml` — see [docs/deployment.md](docs/deployment.md).
+> Docker Compose below is for local development and self-hosted evaluation only.
+
 #### Option A: All-Local Development Mode (Recommended)
 Spins up a self-contained local stack including PostgreSQL (on host port 5433 with pgvector), Redis (port 6379), FastAPI backend (port 8000), ARQ review worker, and the Next.js frontend (port 3000):
 
@@ -302,11 +309,11 @@ docker compose -f deploy/docker-compose.dev.yml ps
 docker compose -f deploy/docker-compose.dev.yml logs -f api worker
 ```
 
-#### Option B: Production Compose Topology
-Spins up the production frontend, API, decoupled ARQ worker fleet, and persistent Redis, connecting to your managed PostgreSQL database (e.g., Supabase or Neon):
+#### Option B: Self-Hosted Compose Topology
+Spins up the frontend, API, decoupled ARQ worker fleet, and persistent Redis, connecting to your managed PostgreSQL database (e.g., Supabase or Neon). For production use the Cloudflare deployment instead.
 
 ```bash
-# Build and launch production containers
+# Build and launch self-hosted containers
 docker compose up -d --build
 
 # Inspect container health

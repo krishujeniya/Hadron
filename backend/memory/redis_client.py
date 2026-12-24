@@ -71,12 +71,15 @@ class RedisClient:
 
     def __init__(self) -> None:
         self._pool: aioredis.Redis | None = None
+        self._cf: Any | None = None  # CfStateClient when state_backend="cloudflare"
         self._in_memory_fallback: dict[str, Any] = {}
 
     @property
     def is_connected(self) -> bool:
-        """Returns True if the Redis connection pool is active."""
-        return self._pool is not None
+        """Returns True if the state backend (Redis pool or CF service) is active."""
+        if self._pool is not None:
+            return True
+        return self._cf is not None and self._cf.is_connected
 
     async def connect(self) -> None:
         """
@@ -91,6 +94,19 @@ class RedisClient:
         rather than discovering it on the first request.
         """
         cfg = get_settings()
+        # Cloudflare Workers cannot reach Redis over TCP reliably; when
+        # state_backend="cloudflare" all state ops go through the
+        # hadron-state Durable Object service instead.
+        if getattr(cfg, "state_backend", "redis") == "cloudflare":
+            from backend.memory.cf_state_client import CfStateClient
+
+            self._cf = CfStateClient()
+            try:
+                await self._cf.connect()
+            except Exception:
+                self._cf = None
+                raise
+            return
         try:
             self._pool = aioredis.from_url(
                 cfg.redis_url,
@@ -122,6 +138,10 @@ class RedisClient:
         Called at application shutdown (main.py lifespan, after yield).
         Waits for all pending operations to complete before closing.
         """
+        if self._cf is not None:
+            await self._cf.disconnect()
+            self._cf = None
+            return
         if self._pool is not None:
             await self._pool.aclose()
             self._pool = None
@@ -137,10 +157,10 @@ class RedisClient:
 
         Called at the start of every public method to enforce the contract.
         """
-        if self._pool is None:
+        if self._pool is None and self._cf is None:
             raise MemoryStoreError(
                 "RedisClient.connect() was never called. "
-                "Did you forget to initialize Redis in the lifespan handler?",
+                "Did you forget to initialize the state backend in the lifespan handler?",
                 store="redis",
             )
         return self._pool
@@ -169,6 +189,9 @@ class RedisClient:
         Raises:
             MemoryStoreError: if the Redis operation fails.
         """
+        if self._cf is not None:
+            await self._cf.set_idempotency_key(key)
+            return
         pool = self._require_connected()
         redis_key = f"idempotency:{key}"
         try:
@@ -194,6 +217,8 @@ class RedisClient:
         Raises:
             MemoryStoreError: if the Redis operation fails.
         """
+        if self._cf is not None:
+            return await self._cf.check_idempotency_key(key)
         pool = self._require_connected()
         redis_key = f"idempotency:{key}"
         try:
@@ -209,6 +234,9 @@ class RedisClient:
         """
         Removes an idempotency key so a failed enqueue or aborted operation does not block redelivery.
         """
+        if self._cf is not None:
+            await self._cf.delete_idempotency_key(key)
+            return
         pool = self._require_connected()
         redis_key = f"idempotency:{key}"
         try:
@@ -221,6 +249,9 @@ class RedisClient:
         """
         Persists a delivery receipt linking GitHub delivery ID to review workflow.
         """
+        if self._cf is not None:
+            await self._cf.record_receipt(delivery_id, workflow_id)
+            return
         pool = self._require_connected()
         redis_key = f"receipt:{delivery_id}"
         try:
@@ -236,6 +267,8 @@ class RedisClient:
         """
         Checks whether a delivery ID was already accepted and returns the workflow_id.
         """
+        if self._cf is not None:
+            return await self._cf.check_receipt(delivery_id)
         pool = self._require_connected()
         redis_key = f"receipt:{delivery_id}"
         try:
@@ -263,6 +296,9 @@ class RedisClient:
             workflow_id: the workflow's unique ID
             status: string value of ReviewStatus enum (e.g. "agents_running")
         """
+        if self._cf is not None:
+            await self._cf.set_workflow_status(workflow_id, status)
+            return
         pool = self._require_connected()
         redis_key = f"workflow:status:{workflow_id}"
         try:
@@ -281,6 +317,8 @@ class RedisClient:
         """
         Returns the cached status of a workflow, or None if not found.
         """
+        if self._cf is not None:
+            return await self._cf.get_workflow_status(workflow_id)
         pool = self._require_connected()
         redis_key = f"workflow:status:{workflow_id}"
         try:
@@ -306,6 +344,9 @@ class RedisClient:
         """
         Records an actionable dead-letter record for unrecoverable or poison jobs.
         """
+        if self._cf is not None:
+            await self._cf.record_dead_letter(workflow_id, reason, details)
+            return
         import json as _json
         from datetime import datetime, timezone
         pool = self._require_connected()
@@ -327,6 +368,8 @@ class RedisClient:
         """
         Fetches dead-letter details for a failed job.
         """
+        if self._cf is not None:
+            return await self._cf.get_dead_letter(workflow_id)
         import json as _json
         pool = self._require_connected()
         redis_key = f"dlq:{workflow_id}"
@@ -384,6 +427,9 @@ class RedisClient:
             status:    ReviewStatus enum value as string
             ttl:       TTL in seconds (default 300 = 5 minutes)
         """
+        if self._cf is not None:
+            await self._cf.cache_review_status(review_id, status, ttl)
+            return
         pool = self._require_connected()
         redis_key = f"review:status:{review_id}"
         try:
@@ -414,6 +460,8 @@ class RedisClient:
             Status string (e.g. "in_progress") or None on cache miss.
             Never raises — returns None on any Redis error.
         """
+        if self._cf is not None:
+            return await self._cf.get_cached_review_status(review_id)
         pool = self._require_connected()
         redis_key = f"review:status:{review_id}"
         try:
@@ -437,6 +485,8 @@ class RedisClient:
         Used by the /health endpoint (Phase 13 will add Redis to health checks).
         Never raises — returns False on any error.
         """
+        if self._cf is not None:
+            return await self._cf.ping()
         if self._pool is None:
             return False
         try:
@@ -454,6 +504,8 @@ class RedisClient:
         Returns the number of scheduled/queued jobs in the ARQ queue.
         Uses zcard on the ARQ sorted set.
         """
+        if self._cf is not None:
+            return await self._cf.get_queue_depth(queue_name)
         if self._pool is None:
             return int(self._in_memory_fallback.get(f"qdepth:{queue_name}", 0))
         try:
@@ -467,6 +519,8 @@ class RedisClient:
         Increments active in-flight reviews for a tenant.
         Sets a safety TTL to avoid leaking active count if worker crashes.
         """
+        if self._cf is not None:
+            return await self._cf.increment_tenant_active(tenant, ttl)
         redis_key = f"tenant_active:{tenant}"
         if self._pool is None:
             val = self._in_memory_fallback.get(redis_key, 0) + 1
@@ -486,6 +540,8 @@ class RedisClient:
         Decrements active in-flight reviews for a tenant.
         Ensures counter does not drop below zero.
         """
+        if self._cf is not None:
+            return await self._cf.decrement_tenant_active(tenant)
         redis_key = f"tenant_active:{tenant}"
         if self._pool is None:
             val = max(0, self._in_memory_fallback.get(redis_key, 0) - 1)
@@ -503,6 +559,8 @@ class RedisClient:
 
     async def get_tenant_active(self, tenant: str) -> int:
         """Returns the current active review count for a tenant."""
+        if self._cf is not None:
+            return await self._cf.get_tenant_active(tenant)
         redis_key = f"tenant_active:{tenant}"
         if self._pool is None:
             return int(self._in_memory_fallback.get(redis_key, 0))
@@ -523,6 +581,8 @@ class RedisClient:
         Fixed-window atomic rate limiter.
         Returns: (is_allowed, retry_after_seconds, current_count)
         """
+        if self._cf is not None:
+            return await self._cf.check_rate_limit(key, max_requests, window_seconds)
         import time
         now = int(time.time())
         window_idx = now // window_seconds
@@ -558,6 +618,9 @@ class RedisClient:
         """
         Records an active heartbeat for a worker process.
         """
+        if self._cf is not None:
+            await self._cf.record_worker_heartbeat(worker_id, metadata, ttl)
+            return
         import json as _json
         import time as _time
         now = _time.time()
@@ -584,6 +647,9 @@ class RedisClient:
         """
         Removes a worker heartbeat on graceful shutdown.
         """
+        if self._cf is not None:
+            await self._cf.remove_worker_heartbeat(worker_id)
+            return
         redis_key = f"worker:heartbeat:{worker_id}"
         if self._pool is None:
             self._in_memory_fallback.pop(redis_key, None)
@@ -601,6 +667,8 @@ class RedisClient:
         """
         Returns all active workers with heartbeats younger than max_age_seconds.
         """
+        if self._cf is not None:
+            return await self._cf.get_active_workers(max_age_seconds)
         import json as _json
         import time as _time
         now = _time.time()
@@ -647,6 +715,9 @@ class RedisClient:
         Tracks an accepted job in the sorted queue tracker.
         Score is unix epoch timestamp.
         """
+        if self._cf is not None:
+            await self._cf.record_job_enqueued(workflow_id)
+            return
         import time as _time
         now = _time.time()
         if self._pool is None:
@@ -663,6 +734,9 @@ class RedisClient:
         """
         Removes a job from the accepted queue tracker once picked up by a worker.
         """
+        if self._cf is not None:
+            await self._cf.record_job_dequeued(workflow_id)
+            return
         if self._pool is None:
             accepted = self._in_memory_fallback.get("queue:accepted_jobs", {})
             accepted.pop(workflow_id, None)
@@ -678,6 +752,8 @@ class RedisClient:
         Returns (workflow_id, age_in_seconds) of the oldest job currently waiting in queue.
         Returns (None, None) if queue is empty.
         """
+        if self._cf is not None:
+            return await self._cf.get_oldest_accepted_job_age()
         import time as _time
         now = _time.time()
         if self._pool is None:
@@ -697,6 +773,37 @@ class RedisClient:
         except Exception as exc:
             logger.warning("get_oldest_accepted_job_age failed: %s", exc)
             return None, None
+
+    # -------------------------------------------------------------------------
+    # Queue Transport
+    #
+    # Single entry point for "put a job on the queue" regardless of backend:
+    #   state_backend="redis"      -> ARQ enqueue_job on the Redis pool
+    #   state_backend="cloudflare" -> HTTP to hadron-state -> Cloudflare Queue
+    # -------------------------------------------------------------------------
+
+    async def enqueue_queue_message(
+        self, function_name: str, kwargs: dict[str, Any]
+    ) -> None:
+        """Enqueues a named job on whichever queue backend is active."""
+        if self._cf is not None:
+            await self._cf.enqueue_queue_message(function_name, kwargs)
+            return
+        cfg = get_settings()
+        from arq import create_pool
+        from arq.connections import RedisSettings
+
+        pool = await create_pool(RedisSettings.from_dsn(cfg.redis_url))
+        try:
+            await pool.enqueue_job(function_name, **kwargs)
+        finally:
+            await pool.aclose()
+
+    async def enqueue_ingest_job(self, repo_full_name: str) -> None:
+        """Enqueues background repository ingestion (post-review maintenance)."""
+        await self.enqueue_queue_message(
+            "ingest_repository_job", {"repo_full_name": repo_full_name}
+        )
 
 
 # Module-level singleton.
