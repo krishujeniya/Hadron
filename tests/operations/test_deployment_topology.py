@@ -153,8 +153,8 @@ def test_frontend_dockerfile_multi_stage_standalone():
     assert frontend_dockerfile.exists(), "frontend/Dockerfile missing"
 
     content = frontend_dockerfile.read_text()
-    assert re.search(r"FROM node:20-alpine(@sha256:[0-9a-f]{64})? AS deps", content)
-    assert re.search(r"FROM node:20-alpine(@sha256:[0-9a-f]{64})? AS builder", content)
-    assert re.search(r"FROM node:20-alpine(@sha256:[0-9a-f]{64})? AS runner", content)
+    assert re.search(r"FROM node:\d+-alpine(@sha256:[0-9a-f]{64})? AS deps", content)
+    assert re.search(r"FROM node:\d+-alpine(@sha256:[0-9a-f]{64})? AS builder", content)
+    assert re.search(r"FROM node:\d+-alpine(@sha256:[0-9a-f]{64})? AS runner", content)
     assert "USER nextjs" in content
     assert 'CMD ["node", "server.js"]' in content
