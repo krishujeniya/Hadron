@@ -2,8 +2,8 @@
 """Deterministic Hadron brand PNG exports from canonical SVG masters.
 
 Install: pip install cairosvg pillow
-Run: python scripts/generate_brand_assets.py
-Checks: python scripts/generate_brand_assets.py --check
+Run: python backend/scripts/generate_brand_assets.py
+Checks: python backend/scripts/generate_brand_assets.py --check
 
 No remote downloads, credentials, model calls, or data access are needed.
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 import cairosvg
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "assets"
 PUBLIC = ROOT / "frontend" / "public"
 

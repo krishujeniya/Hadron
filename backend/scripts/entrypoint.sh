@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/entrypoint.sh
+# backend/scripts/entrypoint.sh
 #
 # Process entrypoint for Hadron container.
 # Decouples API server and background worker processes so they can be

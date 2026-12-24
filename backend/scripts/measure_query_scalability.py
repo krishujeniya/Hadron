@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scripts/measure_query_scalability.py
+backend/scripts/measure_query_scalability.py
 
 Gate B (T30): Query Scalability, Execution Plans, and Constraint Reconciliation.
 Measures:
@@ -13,7 +13,7 @@ Measures:
 4. Connection pool saturation and recovery behavior.
 
 Usage:
-    python scripts/measure_query_scalability.py [--iterations N]
+    python backend/scripts/measure_query_scalability.py [--iterations N]
 """
 
 import argparse

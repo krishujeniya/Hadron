@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# scripts/demo.sh — AI PR Review Agent end-to-end demo
+# backend/scripts/demo.sh — AI PR Review Agent end-to-end demo
 #
 # USAGE:
-#   1. Copy .env.example to .env and fill in your API keys
-#   2. docker-compose up --build  (wait for "Application startup complete")
-#   3. bash scripts/demo.sh
+#   1. Copy backend/.env.example to .env and fill in your API keys
+#   2. docker compose -f deploy/docker-compose.dev.yml up --build  (wait for "Application startup complete")
+#   3. bash backend/scripts/demo.sh
 #
 # WHAT THIS DOES:
 #   1. Waits for the API to be healthy
@@ -23,7 +23,7 @@ set -euo pipefail
 # Auto-source .env if present (so GITHUB_WEBHOOK_SECRET is picked up)
 # ---------------------------------------------------------------------------
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ENV_FILE="$SCRIPT_DIR/../.env"
+ENV_FILE="$SCRIPT_DIR/../../.env"
 if [[ -f "$ENV_FILE" ]]; then
   set -a
   # shellcheck disable=SC1090
@@ -34,7 +34,7 @@ fi
 API_BASE="${API_BASE:-http://localhost:8001}"
 API_KEY="${API_KEY:-change-me-in-production}"
 GITHUB_WEBHOOK_SECRET="${GITHUB_WEBHOOK_SECRET:-change-me-generate-with-openssl-rand-hex-32}"
-FIXTURE="${FIXTURE:-fixtures/sample_pr_opened.json}"
+FIXTURE="${FIXTURE:-tests/fixtures/sample_pr_opened.json}"
 MAX_POLL="${MAX_POLL:-120}"       # max seconds to wait for verdict
 POLL_INTERVAL="${POLL_INTERVAL:-2}"
 
@@ -65,7 +65,7 @@ success "curl, jq, openssl, python3 all available"
 
 if [[ ! -f "$FIXTURE" ]]; then
   error "Fixture file not found: $FIXTURE"
-  error "Run this script from the repo root: bash scripts/demo.sh"
+  error "Run this script from the repo root: bash backend/scripts/demo.sh"
   exit 1
 fi
 

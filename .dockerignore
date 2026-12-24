@@ -14,8 +14,9 @@
 *.cert
 *.crt
 !backend/database/certs/supabase-root.crt
-.env*
-!.env.example
+**/.env
+**/.env.*
+!**/.env.example
 
 # AI Agent Local Context & State
 .agents/

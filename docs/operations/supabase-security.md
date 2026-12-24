@@ -10,7 +10,7 @@ The Hadron frontend calls its FastAPI backend and the backend connects directly 
 
 ## What the migration does
 
-`supabase/migrations/20261112102935_lock_down_public_api_roles.sql`:
+`backend/supabase/migrations/20261112102935_lock_down_public_api_roles.sql`:
 
 - enables RLS on every existing table in `public`;
 - revokes table, view, column, and sequence privileges from `PUBLIC`, `anon`, and `authenticated`;

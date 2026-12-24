@@ -42,7 +42,7 @@ Supply environment variables via a secure `.env` file (or CI/CD secrets manager)
 
 2. **Configure environment**:
    ```bash
-   cp .env.example .env # edit with production secrets
+   cp backend/.env.example .env # edit with production secrets
    ```
 
 3. **Start stack in detached mode**:

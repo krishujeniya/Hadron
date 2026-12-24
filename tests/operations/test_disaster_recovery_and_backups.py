@@ -358,10 +358,10 @@ async def test_preservation_of_erasure_obligations_across_restore(
 @pytest.mark.asyncio
 async def test_cli_dr_drill_execution(src_db_session: AsyncSession):
     """
-    Verifies that the CLI disaster recovery drill (scripts/dr_drill.py) executes
+    Verifies that the CLI disaster recovery drill (backend/scripts/dr_drill.py) executes
     properly and can restore a snapshot into an isolated testing environment.
     """
-    from scripts.dr_drill import run_restore_drill
+    from backend.scripts.dr_drill import run_restore_drill
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         snap_path = Path(tmp_dir) / "test_snapshot.json"

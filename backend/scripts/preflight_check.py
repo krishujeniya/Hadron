@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-scripts/preflight_check.py
+backend/scripts/preflight_check.py
 
 Operational Preflight & Canary Gate CLI.
 Executes release checks before traffic promotion in CI/CD or deployment pipelines.
 
 Usage:
-  python3 scripts/preflight_check.py --env staging
-  python3 scripts/preflight_check.py --env production --approver "SRE-Lead" --artifact "sha256:abc123"
+  python3 backend/scripts/preflight_check.py --env staging
+  python3 backend/scripts/preflight_check.py --env production --approver "SRE-Lead" --artifact "sha256:abc123"
 """
 
 import argparse
@@ -17,7 +17,7 @@ from pathlib import Path
 import sys
 
 # Ensure repository root is on sys.path
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from backend.config import get_settings
 from backend.rollout.preflight import (

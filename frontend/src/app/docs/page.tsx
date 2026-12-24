@@ -17,8 +17,8 @@ const resources = [
 const commands = [
   "git clone https://github.com/krishujeniya/Hadron.git",
   "cd Hadron",
-  "cp .env.example .env",
-  "docker compose -f docker-compose.dev.yml up -d --build",
+  "cp backend/.env.example .env",
+  "docker compose -f deploy/docker-compose.dev.yml up -d --build",
 ];
 
 export default function DocsPage() {
@@ -95,7 +95,7 @@ export default function DocsPage() {
         <section id="integration">
           <h2>Integrate with GitHub</h2>
           <p>Hadron consumes GitHub pull-request events via the backend webhook, coordinates specialized analysis, and publishes findings through its GitHub integration. Production deployments require configured credentials and infrastructure; the visual sample on the marketing page is illustrative and does not execute a remote review.</p>
-          <p style={{ marginTop: 16 }}><a href="https://github.com/krishujeniya/Hadron/blob/main/.env.example" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>Explore configuration ↗</a></p>
+          <p style={{ marginTop: 16 }}><a href="https://github.com/krishujeniya/Hadron/blob/main/backend/.env.example" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline" }}>Explore configuration ↗</a></p>
         </section>
       </article>
     </div>

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/start.sh — Process manager for combined or standalone container execution.
+# backend/scripts/start.sh — Process manager for combined or standalone container execution.
 set -e
 
 PORT="${PORT:-8000}"

@@ -14,6 +14,9 @@ Hadron/
 │   ├── database/                Persistence, models, certificates
 │   ├── orchestrator/            Review workflow and state transitions
 │   ├── job_queue/               ARQ execution and worker heartbeat
+│   ├── scripts/                 Ops scripts, one-shot migrations, DR drill
+│   ├── supabase/                Supabase CLI project and migrations
+│   ├── .env.example             Backend environment template
 │   └── …                        Existing domain packages
 ├── frontend/
 │   ├── src/app/                 Next.js routes, layouts, metadata and styles
@@ -36,10 +39,8 @@ Hadron/
 │   ├── frontend/                Existing Python checks of frontend source contracts
 │   ├── operations/ reliability/ Deployment, recovery and failure handling
 │   ├── security/ workflows/     Auth boundaries and review lifecycle
+│   ├── fixtures/                Shared webhook payload used by tests and demo
 │   └── documentation/          Documentation/source reconciliation
-├── fixtures/                    Shared webhook payload used by tests and demo
-├── scripts/                     Executable development and operational tools
-│   └── migrations/             Existing versioned database migration artifacts
 ├── docs/
 │   ├── README.md                Documentation entrypoint
 │   ├── tracker.md               Single execution tracker and release handoff
@@ -79,6 +80,6 @@ Machine-readable upstream root and nested tree observations are in [the research
 
 ## Verification and recovery
 
-Run `python3 scripts/check_structure.py`, the Python suite, TypeScript check, production build and frontend browser regressions. The structure checker verifies moved destinations, removal of old source locations, frontend alias resolution and the shared component boundary. It runs in CI.
+Run `python3 backend/scripts/check_structure.py`, the Python suite, TypeScript check, production build and frontend browser regressions. The structure checker verifies moved destinations, removal of old source locations, frontend alias resolution and the shared component boundary. It runs in CI.
 
 The move manifest records hashes of current working-tree files, including prior uncommitted fixes. A machine-local baseline was saved before relocation for this session. Do not use `git reset` or checkout the committed versions to undo this reorganization: doing so would discard earlier fixes. Reversing a move also requires reversing imports, test paths, documentation references and CI commands. Use the manifest and review all associated changes together.

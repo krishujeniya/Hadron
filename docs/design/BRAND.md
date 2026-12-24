@@ -38,8 +38,8 @@ To regenerate all raster artifacts:
 
 ```bash
 python -m pip install 'cairosvg==2.8.2' 'Pillow==12.3.0'
-python scripts/generate_brand_assets.py
-python scripts/generate_brand_assets.py --check
+python backend/scripts/generate_brand_assets.py
+python backend/scripts/generate_brand_assets.py --check
 ```
 
 A GitHub workflow regenerates the PNG assets from their masters on same-repo pull requests. Any logo changes should update the canonical SVG first and verify the derived binaries before merging.

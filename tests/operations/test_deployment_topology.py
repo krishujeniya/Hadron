@@ -7,7 +7,7 @@
 #   1. .dockerignore strictly blocks all credentials, agent workspaces, git, and local cache.
 #   2. Dockerfile uses multi-stage builds, non-root user, and allowlisted source copying.
 #   3. No unsupported marketing claims ("<200MB", "CIS hardened") in container files.
-#   4. scripts/entrypoint.sh decouples API and Worker into independent execution modes.
+#   4. backend/scripts/entrypoint.sh decouples API and Worker into independent execution modes.
 #   5. docker-compose.yml defines persistent Redis volumes, prevents duplicate workers,
 #      and declares the full production topology (frontend, api, worker, redis).
 
@@ -71,7 +71,7 @@ def test_dockerfile_multi_stage_structure_and_no_unsubstantiated_claims():
 
     # Allowlisted source copy (not blind 'COPY . .')
     assert "COPY --chown=hadron:hadron backend/ ./backend/" in content
-    assert "COPY --chown=hadron:hadron scripts/ ./scripts/" in content
+    assert "COPY --chown=hadron:hadron backend/scripts/ ./scripts/" in content
 
     # Entrypoint and command decoupling check
     assert 'ENTRYPOINT ["/app/scripts/entrypoint.sh"]' in content
@@ -84,11 +84,11 @@ def test_dockerfile_multi_stage_structure_and_no_unsubstantiated_claims():
 
 def test_entrypoint_script_decouples_api_and_worker():
     """
-    scripts/entrypoint.sh must provide distinct subcommands for 'api' and 'worker'
+    backend/scripts/entrypoint.sh must provide distinct subcommands for 'api' and 'worker'
     to prevent accidental duplicate worker processes in container clusters.
     """
-    entrypoint_path = REPO_ROOT / "scripts" / "entrypoint.sh"
-    assert entrypoint_path.exists(), "scripts/entrypoint.sh missing"
+    entrypoint_path = REPO_ROOT / "backend" / "scripts" / "entrypoint.sh"
+    assert entrypoint_path.exists(), "backend/scripts/entrypoint.sh missing"
 
     content = entrypoint_path.read_text()
 

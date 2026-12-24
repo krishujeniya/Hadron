@@ -16,7 +16,7 @@
 #   framework needed, just pytest + a known fixture.
 #
 # FIXTURE:
-#   fixtures/sample_pr_opened.json — the same fixture the demo uses.
+#   tests/fixtures/sample_pr_opened.json — the same fixture the demo uses.
 #   It contains a hardcoded Stripe API key, SQL injection via f-string,
 #   no tests for new functions, and no docstrings.
 #   The security agent MUST find these. Verdict MUST be request_changes.
@@ -58,7 +58,7 @@ import pytest
 # Fixtures
 # ---------------------------------------------------------------------------
 
-FIXTURE_PATH = Path(__file__).resolve().parents[2] / "fixtures" / "sample_pr_opened.json"
+FIXTURE_PATH = Path(__file__).resolve().parents[1] / "fixtures" / "sample_pr_opened.json"
 
 
 def _load_fixture() -> dict:

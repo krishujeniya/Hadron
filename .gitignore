@@ -86,7 +86,7 @@ skills-lock.json
 deploy.md
 
 # --- Supabase CLI local cache ---
-supabase/.temp/
+**/supabase/.temp/
 .supabase/
 
 # Cloudflare & Secret Guardrails

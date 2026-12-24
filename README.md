@@ -169,6 +169,9 @@ Hadron/
 │   ├── models/               # Domain and database models
 │   ├── agents/               # Four specialist analysis sub-agents
 │   ├── orchestrator/         # Multi-agent LangGraph workflow engine
+│   ├── scripts/              # Ops scripts, migrations, DR drill
+│   ├── supabase/             # Supabase CLI project and migrations
+│   ├── .env.example          # Backend environment variables
 │   └── main.py               # Application entrypoint & health probe
 ├── frontend/                 # Self-contained Next.js 15 dashboard
 │   ├── public/               # Static assets & ulogo branding
@@ -189,9 +192,8 @@ Hadron/
 │   ├── docker-compose.dev.yml# Local dev compose topology
 │   └── hosting/              # Generic PaaS process manifest (Procfile)
 ├── docs/                     # Architecture, runbooks, security, deployment
-├── scripts/                  # Operational tools and verification scripts
-├── supabase/                 # Database migrations and schema definitions
 ├── tests/                    # Critical-path test suite (Unit, Contract, Security)
+│   └── fixtures/            # Shared webhook payload used by tests and demo
 ├── .gitignore                # Clean combined gitignore rules
 ├── LICENSE                   # MIT License
 ├── Makefile                  # Unified commands (make dev, make test, make build)
@@ -257,7 +259,7 @@ Clone the repository and prepare your environment file:
 ```bash
 git clone https://github.com/krishujeniya/Hadron.git
 cd Hadron
-cp .env.example .env
+cp backend/.env.example .env
 ```
 
 Edit `.env` with your credentials:
@@ -291,13 +293,13 @@ Spins up a self-contained local stack including PostgreSQL (on host port 5433 wi
 
 ```bash
 # Build and launch all services in background
-docker compose -f docker-compose.dev.yml up -d --build
+docker compose -f deploy/docker-compose.dev.yml up -d --build
 
 # Verify running services and health status
-docker compose -f docker-compose.dev.yml ps
+docker compose -f deploy/docker-compose.dev.yml ps
 
 # Follow logs from API and background worker
-docker compose -f docker-compose.dev.yml logs -f api worker
+docker compose -f deploy/docker-compose.dev.yml logs -f api worker
 ```
 
 #### Option B: Production Compose Topology
@@ -373,7 +375,7 @@ The repository enforces automated verification across all layers:
 
 ```bash
 # 1. Verify structure and import boundaries
-python3 scripts/check_structure.py
+python3 backend/scripts/check_structure.py
 
 # 2. Python linting and formatting check
 uv run ruff check .

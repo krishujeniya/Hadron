@@ -6,7 +6,7 @@ Phase 13: Infrastructure & Deployment — smoke tests
 No Docker required. Tests verify:
   A — /health and /health/live endpoint structure (mocked deps)
   B — Settings load all required fields without error
-  C — fixtures/sample_pr_opened.json is valid and has correct schema
+  C — tests/fixtures/sample_pr_opened.json is valid and has correct schema
 """
 
 import sys
@@ -274,7 +274,7 @@ class TestSettings:
 # ===========================================================================
 
 FIXTURE_PATH = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "fixtures",
     "sample_pr_opened.json",
 )
@@ -283,7 +283,7 @@ class TestFixture:
     """
     Validate the hand-authored GitHub webhook fixture.
     The demo depends on this file being correct — a malformed fixture
-    breaks scripts/demo.sh silently.
+    breaks backend/scripts/demo.sh silently.
     """
 
     @pytest.fixture(scope="class")

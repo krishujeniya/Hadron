@@ -56,11 +56,11 @@ jobs:
         run: ruff check backend/ tests/
 
       - name: Repository structure and frontend import boundaries
-        run: python3 scripts/check_structure.py
+        run: python3 backend/scripts/check_structure.py
 
       - name: Python syntax check
         run: |
-          find backend tests scripts -name "*.py" | xargs python3 -m py_compile
+          find backend tests -name "*.py" | xargs python3 -m py_compile
           echo "All Python files compiled cleanly."
 
       - name: Set up Node.js 20

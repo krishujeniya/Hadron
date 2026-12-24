@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-scripts/dr_drill.py
+backend/scripts/dr_drill.py
 
 Disaster Recovery Automation & Verification Drill CLI.
 Executes automated encrypted backup creation, isolated restore testing,
 and Redis failure reconciliation drills.
 
 Usage:
-    python scripts/dr_drill.py --action backup --out /tmp/backup.json
-    python scripts/dr_drill.py --action restore-drill --snapshot /tmp/backup.json
-    python scripts/dr_drill.py --action test-redis-reconcile
+    python backend/scripts/dr_drill.py --action backup --out /tmp/backup.json
+    python backend/scripts/dr_drill.py --action restore-drill --snapshot /tmp/backup.json
+    python backend/scripts/dr_drill.py --action test-redis-reconcile
 """
 
 import argparse
@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 # Add project root to path
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 

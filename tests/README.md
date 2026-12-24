@@ -7,7 +7,7 @@ Run from the repository root with the development environment installed:
 ```bash
 .venv/bin/python -m pytest tests/ -q -m 'not eval'
 .venv/bin/python -m pytest tests/security/ -q
-python3 scripts/check_structure.py
+python3 backend/scripts/check_structure.py
 ```
 
 Use isolated service configuration and placeholder credentials. The verified local run supplied `APP_ENV=test`, `DATABASE_URL=sqlite+aiosqlite:///:memory:`, `REDIS_URL=redis://127.0.0.1:1`, `QDRANT_URL=http://127.0.0.1:1`, an empty `TIGER_DATABASE_URL`, and placeholder GitHub/OpenAI/Anthropic/API keys. CI defines its own test environment. Do not point these tests at production resources.
