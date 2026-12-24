@@ -1062,7 +1062,7 @@ async def post_review(state: PRReviewState) -> dict[str, Any]:
             from backend.memory.redis_client import redis_client as _rc
 
             hitl_id = await enqueue_hitl_review(
-                redis_client=_rc._pool,
+                redis_client=(_rc._pool if _rc._pool is not None else _rc._cf),
                 review_id=state["workflow_id"],
                 repo_full_name=state["repo_full_name"],
                 pr_number=state["pr_number"],

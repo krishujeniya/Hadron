@@ -169,8 +169,11 @@ else:
     origins = [o.strip() for o in raw_origins.split(",") if o.strip()]
     default_prod_origins = [
         "https://hadron.dev",
+        "https://www.hadron.dev",
         "https://hadron.pages.dev",
+        "https://hadron-frontend.pages.dev",
         "https://krishujeniya.dev",
+        "https://www.krishujeniya.dev",
     ]
     if not origins and settings.app_env == "production":
         origins = default_prod_origins

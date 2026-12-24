@@ -75,7 +75,7 @@ dispatch) and deploys three jobs in order:
 2. **`deploy-state`** — creates `hadron-reviews` + `hadron-reviews-dlq` queues,
    deploys `hadron-state`, sets its `STATE_API_KEY` secret.
 3. **`deploy-frontend`** — `npm ci` + `npm run build:pages` (Vite → `dist/`),
-   then `wrangler pages deploy dist --project-name=hadron-frontend`.
+   then `wrangler pages deploy dist --project-name=hadron`.
 
 Required repo secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
 `HADRON_STATE_API_KEY`, plus the backend secrets listed above. If Cloudflare
@@ -99,7 +99,7 @@ cd /tmp/hadron-worker && uvx --from workers-py pywrangler sync && npx wrangler@4
 
 # Frontend Pages
 cd frontend && npm ci && npm run build:pages
-npx wrangler@4 pages deploy dist --project-name=hadron-frontend --branch=main
+npx wrangler@4 pages deploy dist --project-name=hadron --branch=main
 ```
 
 ### Method C: Local / self-hosted (Docker Compose — non-production)
@@ -141,7 +141,7 @@ npx wrangler@4 rollback --name hadron-state
 ### Cloudflare Pages
 
 ```bash
-npx wrangler@4 pages deployment list --project-name=hadron-frontend
+npx wrangler@4 pages deployment list --project-name=hadron
 # Roll back via the Pages dashboard or redeploy the previous dist/ bundle.
 ```
 

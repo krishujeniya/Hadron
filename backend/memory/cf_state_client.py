@@ -136,6 +136,56 @@ class CfStateClient:
             ) from e
 
     # ------------------------------------------------------------------
+    # Redis-pool-compatible surface
+    #
+    # A few modules (session_store, checkpointer, hitl queue) were written
+    # against the raw aioredis pool API rather than RedisClient's named
+    # methods. These methods give CfStateClient the same call signatures so
+    # those modules work unchanged when state_backend="cloudflare".
+    # Bytes values (LangGraph pickle checkpoints) are base64-wrapped.
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _encode(value: Any) -> Any:
+        if isinstance(value, (bytes, bytearray)):
+            import base64
+
+            return {"__cf_b64__": base64.b64encode(bytes(value)).decode("ascii")}
+        return value
+
+    @staticmethod
+    def _decode(value: Any) -> Any:
+        if isinstance(value, dict) and set(value.keys()) == {"__cf_b64__"}:
+            import base64
+
+            return base64.b64decode(value["__cf_b64__"])
+        return value
+
+    async def setex(self, key: str, ttl: int, value: Any) -> None:
+        await self._rpc("setex", key=key, ttl=ttl, value=self._encode(value))
+
+    async def get(self, key: str) -> Any:
+        return self._decode(await self._rpc("get", key=key))
+
+    async def delete(self, key: str) -> int:
+        return int(await self._rpc("delete", key=key) or 0)
+
+    async def getdel(self, key: str) -> Any:
+        return self._decode(await self._rpc("getdel", key=key))
+
+    async def lpush(self, key: str, *members: Any) -> int:
+        return int(await self._rpc("lpush", key=key, members=[str(m) for m in members]) or 0)
+
+    async def rpush(self, key: str, *members: Any) -> int:
+        return int(await self._rpc("rpush", key=key, members=[str(m) for m in members]) or 0)
+
+    async def llen(self, key: str) -> int:
+        return int(await self._rpc("llen", key=key) or 0)
+
+    async def lrange(self, key: str, start: int, stop: int) -> list[Any]:
+        return await self._rpc("lrange", key=key, start=start, stop=stop) or []
+
+    # ------------------------------------------------------------------
     # Idempotency keys
     # ------------------------------------------------------------------
 

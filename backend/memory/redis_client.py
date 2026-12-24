@@ -163,7 +163,10 @@ class RedisClient:
                 "Did you forget to initialize the state backend in the lifespan handler?",
                 store="redis",
             )
-        return self._pool
+        # CfStateClient implements the pool-compatible call surface
+        # (setex/get/delete/getdel/lpush/rpush/llen/lrange) so legacy
+        # raw-pool callers keep working on Cloudflare.
+        return self._pool if self._pool is not None else self._cf
 
     # -------------------------------------------------------------------------
     # Idempotency Key Operations

@@ -63,12 +63,16 @@ class SessionStore:
             self._oauth_states.pop(st, None)
 
     async def _get_redis_pool(self) -> Any:
-        """Retrieve Redis pool, lazily connecting if not already connected."""
+        """Retrieve the raw state client (Redis pool or CF state service).
+
+        Both expose the pool-compatible surface (setex/get/delete/getdel/
+        lpush/rpush/llen/lrange) so callers below work unchanged.
+        """
         try:
             from backend.memory.redis_client import redis_client
-            if redis_client._pool is None:
+            if not redis_client.is_connected:
                 await redis_client.connect()
-            return redis_client._pool
+            return redis_client._require_connected()
         except Exception as e:
             if get_settings().is_production:
                 raise HTTPException(status_code=503, detail="Session service unavailable. Please retry.") from e

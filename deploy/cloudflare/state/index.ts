@@ -103,6 +103,14 @@ export class HadronState {
       case "exists":
         return (await this.readEntry(String(p.key))) != null ? 1 : 0;
 
+      case "getdel":
+        return this.ctx.storage.transaction(async () => {
+          const key = String(p.key);
+          const value = await this.readEntry(key);
+          await this.storage().delete(key);
+          return value ?? null;
+        });
+
       case "delete": {
         const existed = (await this.readEntry(String(p.key))) != null;
         await this.storage().delete(String(p.key));
@@ -159,6 +167,43 @@ export class HadronState {
 
       case "smembers":
         return ((await this.readEntry(String(p.set))) as string[]) || [];
+
+      // -- list ops (HITL queue: hitl:queue) -------------------------------
+      // Stored as a JSON array; lpush = front (newest), rpush = back.
+      // Nothing consumes via BLPOP — Postgres is the source of truth —
+      // so these are write/inspect only.
+
+      case "lpush":
+        return this.ctx.storage.transaction(async () => {
+          const key = String(p.key);
+          const members = Array.isArray(p.members) ? p.members.map(String) : [String(p.member)];
+          const arr: string[] = (((await this.readEntry(key)) as string[]) || []).slice();
+          for (const m of members) arr.unshift(m);
+          await this.writeEntry(key, arr);
+          return arr.length;
+        });
+
+      case "rpush":
+        return this.ctx.storage.transaction(async () => {
+          const key = String(p.key);
+          const members = Array.isArray(p.members) ? p.members.map(String) : [String(p.member)];
+          const arr: string[] = (((await this.readEntry(key)) as string[]) || []).slice();
+          for (const m of members) arr.push(m);
+          await this.writeEntry(key, arr);
+          return arr.length;
+        });
+
+      case "llen": {
+        const arr = ((await this.readEntry(String(p.key))) as string[]) || [];
+        return arr.length;
+      }
+
+      case "lrange": {
+        const arr = (((await this.readEntry(String(p.key))) as string[]) || []).slice();
+        const start = Number(p.start ?? 0);
+        const stop = Number(p.stop ?? -1);
+        return arr.slice(start, stop === -1 ? undefined : stop + 1);
+      }
 
       case "zadd":
         return this.ctx.storage.transaction(async () => {

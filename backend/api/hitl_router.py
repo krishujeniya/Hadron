@@ -362,7 +362,7 @@ async def rebuild_queue(
     from backend.memory.redis_client import get_redis_client
 
     rc = await get_redis_client()
-    pool = rc._pool if hasattr(rc, "_pool") and rc._pool is not None else rc
+    pool = rc._pool if getattr(rc, "_pool", None) is not None else getattr(rc, "_cf", None)
     pushed = await rebuild_redis_queue(session, pool)
 
     return {
