@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Allow: /solutions/
+Allow: /llms.txt
+Disallow: /health/
+Disallow: /economics/
+Disallow: /reviews/
+Disallow: /hitl/
+Disallow: /repositories/
+Disallow: /auth/
+Disallow: /api/
+
+Sitemap: https://hadron-pr.pages.dev/sitemap.xml

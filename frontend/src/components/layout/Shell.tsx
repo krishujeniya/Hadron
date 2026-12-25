@@ -130,7 +130,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
     pathname?.includes("auth/callback") ||
     pathname?.includes("auth%2Fcallback");
 
-  if (isLoading && !isAuthCallback) {
+  const isPublicAlways = isSolutionsRoute || isDocsRoute || isPublicHome || isPublicHealth;
+
+  if (isLoading && !isAuthCallback && !isPublicAlways) {
     return <main className="min-h-screen bg-bg text-foreground flex items-center justify-center" aria-busy="true"><p role="status">Checking your session…</p></main>;
   }
 

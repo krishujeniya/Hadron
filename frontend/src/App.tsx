@@ -5,9 +5,9 @@ import { GitHubProvider } from "@/features/auth/github-context";
 import { Shell } from "@/components/layout/Shell";
 import { RouterProvider, useRouterContext } from "@/compat/next/router-context";
 import { SOLUTIONS, SolutionPageView } from "@/features/marketing/SolutionPageView";
+import DashboardPage from "@/app/page";
 
-// Lazy load pages for efficient code splitting
-const DashboardPage = lazy(() => import("@/app/page"));
+// Lazy load secondary pages for efficient code splitting; keep "/" eager to eliminate CLS.
 const ReviewsPage = lazy(() => import("@/app/reviews/page"));
 const ReviewDetailPage = lazy(() => import("@/app/reviews/[id]/page"));
 const HITLQueuePage = lazy(() => import("@/app/hitl/page"));
@@ -87,7 +87,7 @@ function PageRouter() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[50vh] flex items-center justify-center font-mono text-xs text-muted" aria-busy="true" role="status">
+        <div className="min-h-[100dvh] flex items-center justify-center font-mono text-xs text-muted" aria-busy="true" role="status">
           Loading...
         </div>
       }
