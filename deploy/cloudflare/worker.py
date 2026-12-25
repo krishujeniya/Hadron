@@ -32,6 +32,7 @@ if not os.path.isdir(os.path.join(_here, "backend")) and os.path.isdir(
 
 from js import Headers as JsHeaders
 from js import Object as JsObject
+from js import Request as JsRequest
 from js import Response as JsResponse
 from js import fetch as js_fetch
 from pyodide.ffi import to_js
@@ -255,7 +256,7 @@ async def _state_rpc(env: Any, op: str, **params: Any) -> Any:
             {"method": "POST", "headers": headers, "body": body},
             dict_converter=JsObject.fromEntries,
         )
-        resp = await stub.fetch("https://hadron-state/rpc", init)
+        resp = await stub.fetch(JsRequest.new("https://hadron-state/rpc", init))
         if int(resp.status) != 200:
             err_text = str(await resp.text())[:200]
             raise RuntimeError(f"state DO rpc '{op}' returned {resp.status}: {err_text}")
@@ -272,7 +273,7 @@ async def _state_rpc(env: Any, op: str, **params: Any) -> Any:
         {"method": "POST", "headers": headers, "body": body},
         dict_converter=JsObject.fromEntries,
     )
-    resp = await js_fetch(f"{base_url}/rpc", init)
+    resp = await js_fetch(JsRequest.new(f"{base_url}/rpc", init))
     if int(resp.status) != 200:
         raise RuntimeError(f"state HTTP rpc '{op}' returned {resp.status}")
     return json.loads(str(await resp.text())).get("result")
@@ -292,7 +293,7 @@ async def _external_fetch(
     if body is not None:
         opts["body"] = body
     init = to_js(opts, dict_converter=JsObject.fromEntries)
-    resp = await js_fetch(url, init)
+    resp = await js_fetch(JsRequest.new(url, init))
     return int(resp.status), str(await resp.text())
 
 
