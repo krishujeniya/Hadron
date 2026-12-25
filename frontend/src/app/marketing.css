@@ -453,7 +453,7 @@
 .hm-docs-article pre { background:#18181b;color:#e4e4e7;border-radius:18px;padding:25px;overflow-x:auto;margin:22px 0;white-space:pre-wrap; }
 .hm-docs-code-wrap { margin: 22px 0; border-radius: 18px; background: #18181b; color: #e4e4e7; overflow: hidden; border: 1px solid rgba(255,255,255,.1); }
 .hm-docs-code-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px 10px 20px; border-bottom: 1px solid rgba(255,255,255,.1); font: 500 12px/1 ui-monospace, "JetBrains Mono", monospace; color: #a1a1aa; }
-.hm-docs-copy { min-height: 44px; padding: 0 16px; border-radius: 10px; background: #3f3f46; color: #ffffff; font: 600 12px/1 inherit; white-space: nowrap; flex-shrink: 0; cursor: pointer; border: 0; transition: background .2s ease; }
+.hm-docs-copy { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: #3f3f46; color: #ffffff; font: 600 12px/1 inherit; white-space: nowrap; flex-shrink: 0; cursor: pointer; border: 0; transition: background .2s ease; }
 .hm-docs-copy:hover { background: #52525b; }
 .hm-docs-copy:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
 .hm-docs-code-wrap pre { margin: 0; border-radius: 0; padding: 20px; }

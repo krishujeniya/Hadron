@@ -60,8 +60,36 @@ body {
   min-height: 100vh;
 }
 
-a {
-  color: inherit;
+@layer base {
+  a {
+    color: inherit;
+  }
+
+  /* Ensure code regions and tables do not break parent flex/grid bounds */
+  pre, code {
+    overflow-wrap: break-word;
+    word-break: break-word;
+    max-width: 100%;
+  }
+
+  /* Universal text overflow containment and wrapping resilience */
+  p, h1, h2, h3, h4, h5, h6, span, a, li, dd, dt, label, time, th, td {
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  /* Ensure images and media never cause horizontal blowout */
+  img, svg, video, canvas {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Prevent horizontal page-level overflow traps on small mobile viewports */
+  main {
+    min-width: 0;
+    overflow-wrap: break-word;
+    max-width: 100%;
+  }
 }
 
 /* Accessible visible focus outline adapting to theme */
@@ -86,32 +114,6 @@ html.light ::selection {
     padding-left: max(0px, env(safe-area-inset-left));
     padding-right: max(0px, env(safe-area-inset-right));
   }
-}
-
-/* Ensure code regions and tables do not break parent flex/grid bounds */
-pre, code {
-  overflow-wrap: break-word;
-  word-break: break-word;
-  max-width: 100%;
-}
-
-/* Universal text overflow containment and wrapping resilience */
-p, h1, h2, h3, h4, h5, h6, span, a, li, dd, dt, label, time, th, td {
-  overflow-wrap: anywhere;
-  word-break: normal;
-}
-
-/* Ensure images and media never cause horizontal blowout */
-img, svg, video, canvas {
-  max-width: 100%;
-  height: auto;
-}
-
-/* Prevent horizontal page-level overflow traps on small mobile viewports */
-main {
-  min-width: 0;
-  overflow-wrap: break-word;
-  max-width: 100%;
 }
 
 /* Utility to hide visible scrollbar while maintaining swipeability on mobile */
