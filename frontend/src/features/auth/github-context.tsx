@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
 import { mutate } from "swr";
-import { api, clearClientTenantData } from "@/lib/api";
+import { api, clearClientTenantData, getSessionToken, getStoredCsrfToken } from "@/lib/api";
 import type { AccountProfile, RepositoryItem } from "@/lib/types";
 
 interface GitHubContextType {
@@ -44,12 +44,22 @@ export function GitHubProvider({ children }: { children: React.ReactNode }) {
     const controller = new AbortController();
     const generation = generationRef.current;
 
+    let cached: string | null = null;
+    let hasLegacyAccount = false;
     try {
-      const cached = localStorage.getItem(ACCOUNT_STORAGE_KEY);
+      cached = localStorage.getItem(ACCOUNT_STORAGE_KEY);
+      hasLegacyAccount = Boolean(localStorage.getItem(STORAGE_KEY));
       if (cached) {
         setCurrentAccount(JSON.parse(cached));
       }
     } catch {}
+
+    const hasCsrfCookie =
+      typeof document !== "undefined" && /(?:^|; )hadron_csrf=/.test(document.cookie);
+    if (!getSessionToken() && !getStoredCsrfToken() && !hasCsrfCookie && !cached && !hasLegacyAccount) {
+      setIsLoading(false);
+      return;
+    }
 
     api.auth.me(controller.signal).then((profile) => {
       if (!controller.signal.aborted && generationRef.current === generation) {
