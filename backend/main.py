@@ -52,6 +52,7 @@ from backend.config.settings import Settings, get_settings
 from backend.core.exceptions import ConfigurationError  # noqa: F401 - re-exported for test imports
 from backend.memory.context_retriever import retrieve_context_for_diff  # noqa: F401 (used in routes)
 from backend.database.postgres import init_db, init_tiger_schema  # noqa: F401 - init_db needed for test patching
+
 ensure_collection = init_tiger_schema  # Backward compatibility alias for phase 13 tests
 from backend.memory.redis_client import redis_client
 from backend.webhook_receiver.router import router as webhook_router
@@ -59,10 +60,14 @@ from backend.webhook_receiver.router import router as webhook_router
 # Phase 3 REST API routers
 from backend.api.reviews import router as reviews_router
 from backend.api.queue import router as queue_router
-from backend.api.hitl_router import hitl_router       # Phase 19: HITL queue + dispute
+from backend.api.hitl_router import hitl_router  # Phase 19: HITL queue + dispute
 from backend.api.economics_router import economics_router  # Phase 16: cost & budget
-from backend.api.auth_router import router as auth_router  # GitHub authentication & account selector
-from backend.api.governance_router import router as governance_router  # Data governance, retention, erasure, legal holds
+from backend.api.auth_router import (
+    router as auth_router,
+)  # GitHub authentication & account selector
+from backend.api.governance_router import (
+    router as governance_router,
+)  # Data governance, retention, erasure, legal holds
 
 # Phase 12 circuit breaker registry — surfaced in /health
 from backend.reliability.circuit_breaker import list_breaker_summaries
@@ -110,6 +115,7 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     # --- STARTUP ---
     from backend.lifecycle import shutdown_process, startup_process
+
     await startup_process(service_name="hadron-api", app_version=APP_VERSION)
 
     yield  # <-- server is running, accepting requests
@@ -171,6 +177,7 @@ else:
         "https://hadron.dev",
         "https://www.hadron.dev",
         "https://hadron.pages.dev",
+        "https://hadron-pr.pages.dev",
         "https://hadron-frontend.pages.dev",
         "https://krishujeniya.dev",
         "https://www.krishujeniya.dev",
@@ -243,6 +250,7 @@ app.add_middleware(AdmissionControlMiddleware)
 # -------------------------------------------------------------------------
 # Global Sanitized Error Contracts (Gate B - T27)
 # -------------------------------------------------------------------------
+
 
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException):
@@ -336,15 +344,17 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 # Add routers here as modules are built.
 # -------------------------------------------------------------------------
 
-app.include_router(webhook_router)        # POST /webhook/github
+app.include_router(webhook_router)  # POST /webhook/github
 
 # Phase 3 REST API routers
-app.include_router(reviews_router)        # GET /api/v1/reviews, GET /api/v1/reviews/{id}
-app.include_router(queue_router)          # GET /api/v1/queue
-app.include_router(hitl_router)           # Phase 19: GET /api/v1/hitl/queue, POST /api/v1/hitl/{id}/decision
-app.include_router(economics_router)      # Phase 16: GET /api/v1/economics/{summary,budget,timeseries,workflow/...}
-app.include_router(auth_router)           # GitHub account auth & repository selector
-app.include_router(governance_router)     # Data governance, retention, export, and erasure
+app.include_router(reviews_router)  # GET /api/v1/reviews, GET /api/v1/reviews/{id}
+app.include_router(queue_router)  # GET /api/v1/queue
+app.include_router(hitl_router)  # Phase 19: GET /api/v1/hitl/queue, POST /api/v1/hitl/{id}/decision
+app.include_router(
+    economics_router
+)  # Phase 16: GET /api/v1/economics/{summary,budget,timeseries,workflow/...}
+app.include_router(auth_router)  # GitHub account auth & repository selector
+app.include_router(governance_router)  # Data governance, retention, export, and erasure
 
 
 # -------------------------------------------------------------------------
@@ -365,6 +375,7 @@ app.include_router(governance_router)     # Data governance, retention, export, 
 # is complete." The readiness probe enforces this — traffic only lands on
 # a pod that can actually process it.
 # -------------------------------------------------------------------------
+
 
 @app.get(
     "/",
@@ -402,6 +413,7 @@ async def _check_postgres(timeout_seconds: float = 2.0) -> str:
     try:
         from backend.database.postgres import get_engine
         from sqlalchemy import text
+
         engine = get_engine()
 
         async def _query():
@@ -427,6 +439,7 @@ async def _check_schema(timeout_seconds: float = 2.0) -> str:
 
     try:
         from backend.database.postgres import check_schema_readiness
+
         ok, detail = await check_schema_readiness(timeout_seconds=timeout_seconds)
         return "ok" if ok else detail
     except Exception as exc:  # noqa: BLE001
@@ -447,9 +460,12 @@ async def _check_redis(timeout_seconds: float = 1.5) -> str:
         return "unhealthy"
 
 
-async def _check_worker(timeout_seconds: float = 1.5) -> tuple[str, list[dict[str, Any]], float | None]:
+async def _check_worker(
+    timeout_seconds: float = 1.5,
+) -> tuple[str, list[dict[str, Any]], float | None]:
     """Checks worker heartbeats and oldest accepted job age."""
     try:
+
         async def _fetch():
             workers = await redis_client.get_active_workers(max_age_seconds=60)
             _job_id, age = await redis_client.get_oldest_accepted_job_age()
@@ -470,6 +486,7 @@ async def _check_tiger(timeout_seconds: float = 2.0) -> str:
     """Check Tiger Cloud connection health with bounded timeout."""
     try:
         from backend.memory.tiger_client import get_tiger_memory
+
         client = get_tiger_memory()
         result = await asyncio.wait_for(client.health_check(), timeout=timeout_seconds)
         if result.get("status") == "ok":
@@ -540,7 +557,9 @@ async def health_check(
         redis_status = "unhealthy"
 
     try:
-        worker_status, active_workers, oldest_job_age = await _check_worker(timeout_seconds=min(1.5, timeout))
+        worker_status, active_workers, oldest_job_age = await _check_worker(
+            timeout_seconds=min(1.5, timeout)
+        )
     except asyncio.TimeoutError:
         worker_status, active_workers, oldest_job_age = "timeout", [], None
     except Exception as exc:  # noqa: BLE001
@@ -652,7 +671,9 @@ async def health_diagnostics(
         redis_status = "unhealthy"
 
     try:
-        worker_status, active_workers, oldest_job_age = await _check_worker(timeout_seconds=min(1.5, timeout))
+        worker_status, active_workers, oldest_job_age = await _check_worker(
+            timeout_seconds=min(1.5, timeout)
+        )
     except Exception:
         worker_status, active_workers, oldest_job_age = "offline", [], None
 
@@ -680,7 +701,9 @@ async def health_diagnostics(
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "caller": {
             "principal_id": principal.id,
-            "role": principal.role.value if hasattr(principal.role, "value") else str(principal.role),
+            "role": principal.role.value
+            if hasattr(principal.role, "value")
+            else str(principal.role),
             "auth_method": principal.auth_method,
         },
         "lifecycle": get_lifecycle_health(),

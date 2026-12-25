@@ -18,6 +18,7 @@ concurrency:
 jobs:
   deploy-cloudflare:
     name: Cloudflare Production Deployment
+    needs: deploy-state
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
     runs-on: ubuntu-latest
     environment:
@@ -229,7 +230,7 @@ jobs:
         working-directory: frontend
         env:
           VITE_API_BASE_URL: https://hadron.krishujeniya.workers.dev
-          VITE_APP_URL: https://hadron.pages.dev
+          VITE_APP_URL: https://hadron-pr.pages.dev
         run: npm run build:pages
 
       - name: Deploy to Cloudflare Pages
@@ -238,4 +239,4 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         working-directory: frontend
-        run: npx -y wrangler@4 pages deploy dist --project-name=hadron --branch=main
+        run: npx -y wrangler@4 pages deploy dist --project-name=hadron-pr --branch=main

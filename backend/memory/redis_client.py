@@ -113,8 +113,8 @@ class RedisClient:
                 encoding="utf-8",
                 decode_responses=True,
                 # Connection pool settings:
-                max_connections=20,     # max 20 concurrent Redis connections
-                socket_timeout=5.0,     # fail after 5s if Redis doesn't respond
+                max_connections=20,  # max 20 concurrent Redis connections
+                socket_timeout=5.0,  # fail after 5s if Redis doesn't respond
                 socket_connect_timeout=5.0,
                 retry_on_timeout=True,  # auto-retry once on timeout
             )
@@ -259,7 +259,9 @@ class RedisClient:
         redis_key = f"receipt:{delivery_id}"
         try:
             await pool.setex(redis_key, IDEMPOTENCY_TTL_SECONDS, workflow_id)
-            logger.debug("delivery_receipt_recorded | delivery=%s workflow=%s", delivery_id, workflow_id)
+            logger.debug(
+                "delivery_receipt_recorded | delivery=%s workflow=%s", delivery_id, workflow_id
+            )
         except Exception as e:
             raise MemoryStoreError(
                 f"Failed to record delivery receipt '{redis_key}': {e}",
@@ -352,6 +354,7 @@ class RedisClient:
             return
         import json as _json
         from datetime import datetime, timezone
+
         pool = self._require_connected()
         redis_key = f"dlq:{workflow_id}"
         record = {
@@ -374,6 +377,7 @@ class RedisClient:
         if self._cf is not None:
             return await self._cf.get_dead_letter(workflow_id)
         import json as _json
+
         pool = self._require_connected()
         redis_key = f"dlq:{workflow_id}"
         try:
@@ -411,9 +415,7 @@ class RedisClient:
     #  when the primary store is always authoritative.")
     # -------------------------------------------------------------------------
 
-    async def cache_review_status(
-        self, review_id: str, status: str, ttl: int = 300
-    ) -> None:
+    async def cache_review_status(self, review_id: str, status: str, ttl: int = 300) -> None:
         """
         Caches the current status of a review for fast dashboard reads.
 
@@ -439,13 +441,16 @@ class RedisClient:
             await pool.setex(redis_key, ttl, status)
             logger.debug(
                 "cache_review_status | review_id=%s status=%s ttl=%ds",
-                review_id, status, ttl,
+                review_id,
+                status,
+                ttl,
             )
         except Exception as e:
             # Best-effort: log and continue (do not fail the review on cache miss)
             logger.warning(
                 "cache_review_status | failed | review_id=%s error=%s",
-                review_id, str(e),
+                review_id,
+                str(e),
             )
 
     async def get_cached_review_status(self, review_id: str) -> str | None:
@@ -471,13 +476,15 @@ class RedisClient:
             value = await pool.get(redis_key)
             logger.debug(
                 "get_cached_review_status | review_id=%s cache_%s",
-                review_id, "hit" if value else "miss",
+                review_id,
+                "hit" if value else "miss",
             )
             return value
         except Exception as e:
             logger.warning(
                 "get_cached_review_status | failed | review_id=%s error=%s",
-                review_id, str(e),
+                review_id,
+                str(e),
             )
             return None
 
@@ -587,6 +594,7 @@ class RedisClient:
         if self._cf is not None:
             return await self._cf.check_rate_limit(key, max_requests, window_seconds)
         import time
+
         now = int(time.time())
         window_idx = now // window_seconds
         redis_key = f"ratelimit:{key}:{window_idx}"
@@ -605,7 +613,7 @@ class RedisClient:
             allowed = count <= max_requests
             return allowed, retry_after, count
         except Exception as e:
-            logger.warning("check_rate_limit error for %s: %s", key, e)
+            logger.warning("check_rate_limit error: %s", type(e).__name__)
             return True, 0, 1
 
     # -------------------------------------------------------------------------
@@ -626,6 +634,7 @@ class RedisClient:
             return
         import json as _json
         import time as _time
+
         now = _time.time()
         payload = {
             "worker_id": worker_id,
@@ -674,6 +683,7 @@ class RedisClient:
             return await self._cf.get_active_workers(max_age_seconds)
         import json as _json
         import time as _time
+
         now = _time.time()
         active: list[dict[str, Any]] = []
 
@@ -722,6 +732,7 @@ class RedisClient:
             await self._cf.record_job_enqueued(workflow_id)
             return
         import time as _time
+
         now = _time.time()
         if self._pool is None:
             accepted = self._in_memory_fallback.setdefault("queue:accepted_jobs", {})
@@ -758,6 +769,7 @@ class RedisClient:
         if self._cf is not None:
             return await self._cf.get_oldest_accepted_job_age()
         import time as _time
+
         now = _time.time()
         if self._pool is None:
             accepted = self._in_memory_fallback.get("queue:accepted_jobs", {})
@@ -785,9 +797,7 @@ class RedisClient:
     #   state_backend="cloudflare" -> HTTP to hadron-state -> Cloudflare Queue
     # -------------------------------------------------------------------------
 
-    async def enqueue_queue_message(
-        self, function_name: str, kwargs: dict[str, Any]
-    ) -> None:
+    async def enqueue_queue_message(self, function_name: str, kwargs: dict[str, Any]) -> None:
         """Enqueues a named job on whichever queue backend is active."""
         if self._cf is not None:
             await self._cf.enqueue_queue_message(function_name, kwargs)

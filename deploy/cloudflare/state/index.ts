@@ -51,8 +51,9 @@ export class HadronState {
       const body = (await request.json()) as { op?: string; params?: any };
       const result = await this.handle(String(body.op || ""), body.params || {});
       return json({ result });
-    } catch (err: any) {
-      return json({ error: String(err && err.message ? err.message : err) }, 500);
+    } catch (err: unknown) {
+      console.error("HadronState op failed:", err);
+      return json({ error: "internal error" }, 500);
     }
   }
 

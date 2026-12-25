@@ -41,9 +41,10 @@ export async function onRequest(context: any) {
       statusText: response.statusText,
       headers: newHeaders,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
+    console.error("Pages API Proxy Error:", err);
     return new Response(
-      JSON.stringify({ error: "Pages API Proxy Error", details: err?.message || String(err) }),
+      JSON.stringify({ error: "Pages API Proxy Error" }),
       {
         status: 502,
         headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },

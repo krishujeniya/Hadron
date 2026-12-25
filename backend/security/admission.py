@@ -26,7 +26,9 @@ from backend.memory.redis_client import redis_client
 logger = logging.getLogger(__name__)
 
 
-def get_trusted_client_ip(headers: Headers, client_host: str | None, trusted_proxies: str | list[str]) -> str:
+def get_trusted_client_ip(
+    headers: Headers, client_host: str | None, trusted_proxies: str | list[str]
+) -> str:
     """
     Extracts client IP safely without blind trust in X-Forwarded-For.
     Only trusts X-Forwarded-For if client_host is in trusted_proxies.
@@ -74,7 +76,9 @@ class AdmissionControlMiddleware:
         total_header_bytes = sum(len(k) + len(v) for k, v in raw_headers)
         max_headers = getattr(cfg, "max_headers_bytes", 65536)
         if total_header_bytes > max_headers:
-            logger.warning("admission | headers_too_large | bytes=%d max=%d", total_header_bytes, max_headers)
+            logger.warning(
+                "admission | headers_too_large | bytes=%d max=%d", total_header_bytes, max_headers
+            )
             response = JSONResponse(
                 {"detail": f"Request header fields exceed maximum limit of {max_headers} bytes."},
                 status_code=status.HTTP_431_REQUEST_HEADER_FIELDS_TOO_LARGE,
@@ -94,7 +98,9 @@ class AdmissionControlMiddleware:
 
         headers = Headers(raw=raw_headers)
         content_length = headers.get("content-length")
-        http_413 = getattr(status, "HTTP_413_CONTENT_TOO_LARGE", status.HTTP_413_REQUEST_ENTITY_TOO_LARGE)
+        http_413 = getattr(
+            status, "HTTP_413_CONTENT_TOO_LARGE", status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
+        )
 
         if content_length:
             try:
@@ -102,10 +108,14 @@ class AdmissionControlMiddleware:
                 if cl_val > max_body_bytes:
                     logger.warning(
                         "admission | content_length_exceeded | path=%s length=%d max=%d",
-                        path, cl_val, max_body_bytes,
+                        path,
+                        cl_val,
+                        max_body_bytes,
                     )
                     response = JSONResponse(
-                        {"detail": f"Request payload ({cl_val} bytes) exceeds limit ({max_body_bytes} bytes)."},
+                        {
+                            "detail": f"Request payload ({cl_val} bytes) exceeds limit ({max_body_bytes} bytes)."
+                        },
                         status_code=http_413,
                     )
                     await response(scope, receive, send)
@@ -172,6 +182,7 @@ class AdmissionControlMiddleware:
 # Rate Limiting & Quota Guards
 # -----------------------------------------------------------------------------
 
+
 async def apply_rate_limit(
     key: str,
     max_per_minute: int,
@@ -188,8 +199,11 @@ async def apply_rate_limit(
     )
     if not allowed:
         logger.warning(
-            "rate_limit_exceeded | category=%s key=%s current=%d max=%d retry_after=%ds",
-            category, key, current, max_per_minute, retry_after,
+            "rate_limit_exceeded | category=%s current=%d max=%d retry_after=%ds",
+            category,
+            current,
+            max_per_minute,
+            retry_after,
         )
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,

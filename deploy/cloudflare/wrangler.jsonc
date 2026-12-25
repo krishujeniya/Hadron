@@ -5,6 +5,15 @@
   "compatibility_date": "2026-12-04",
   "compatibility_flags": ["python_workers"],
   "workers_dev": true,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "HADRON_STATE",
+        "class_name": "HadronState",
+        "script_name": "hadron-state"
+      }
+    ]
+  },
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",

@@ -37,10 +37,11 @@ router = APIRouter(
 )
 
 
-
 class ConnectAccountRequest(BaseModel):
     account: str = Field(..., description="GitHub username or organization name")
-    token: str | None = Field(default=None, description="GitHub Personal Access Token verified before issuing a session")
+    token: str | None = Field(
+        default=None, description="GitHub Personal Access Token verified before issuing a session"
+    )
 
 
 class AccountProfile(BaseModel):
@@ -92,24 +93,31 @@ def _validate_redirect_uri(redirect_uri: str | None, settings: Settings) -> str 
         return None
     parsed = urllib.parse.urlparse(redirect_uri)
     origin = f"{parsed.scheme}://{parsed.netloc}"
-    allowed = {value.strip().rstrip("/") for value in settings.cors_origins.split(",") if value.strip()}
-    allowed.update({
-        "https://hadron.dev",
-        "https://hadron.pages.dev",
-        "https://hadron-frontend.pages.dev",
-        "https://www.hadron.dev",
-        "https://hadron.krishujeniya.workers.dev",
-        "https://krishujeniya.dev",
-        "https://www.krishujeniya.dev",
-        "https://krishujeniya.github.io",
-    })
+    allowed = {
+        value.strip().rstrip("/") for value in settings.cors_origins.split(",") if value.strip()
+    }
+    allowed.update(
+        {
+            "https://hadron.dev",
+            "https://hadron.pages.dev",
+            "https://hadron-pr.pages.dev",
+            "https://hadron-frontend.pages.dev",
+            "https://www.hadron.dev",
+            "https://hadron.krishujeniya.workers.dev",
+            "https://krishujeniya.dev",
+            "https://www.krishujeniya.dev",
+            "https://krishujeniya.github.io",
+        }
+    )
     if settings.is_development:
-        allowed.update({
-            "http://localhost:3000",
-            "http://127.0.0.1:3000",
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
-        })
+        allowed.update(
+            {
+                "http://localhost:3000",
+                "http://127.0.0.1:3000",
+                "http://localhost:5173",
+                "http://127.0.0.1:5173",
+            }
+        )
     if parsed.username or parsed.password or parsed.fragment or origin not in allowed:
         raise HTTPException(status_code=400, detail="Disallowed redirect_uri host.")
     return redirect_uri
@@ -143,9 +151,15 @@ async def github_oauth_login(
         ttl_seconds=600,
     )
 
-    samesite = "none" if not settings.is_development else "lax"
-    response.set_cookie("hadron_oauth_state", state, httponly=True, secure=not settings.is_development,
-                        samesite=samesite, max_age=600, path="/")
+    response.set_cookie(
+        "hadron_oauth_state",
+        state,
+        httponly=True,
+        secure=not settings.is_development,
+        samesite="lax",
+        max_age=600,
+        path="/",
+    )
     scope = "read:user,repo"
     url = f"https://github.com/login/oauth/authorize?client_id={client_id}&scope={scope}&state={state}"
     if validated_redirect:
@@ -183,9 +197,13 @@ async def github_oauth_callback(
             detail="Missing OAuth state parameter (CSRF verification failed).",
         )
 
-    browser_state = request.cookies.get("hadron_oauth_state") or request.headers.get("X-OAuth-State", "")
+    browser_state = request.cookies.get("hadron_oauth_state") or request.headers.get(
+        "X-OAuth-State", ""
+    )
     if not browser_state or not hmac.compare_digest(browser_state, payload.state):
-        raise HTTPException(status_code=403, detail="OAuth state does not match the initiating browser.")
+        raise HTTPException(
+            status_code=403, detail="OAuth state does not match the initiating browser."
+        )
     response.delete_cookie("hadron_oauth_state", path="/")
 
     # One-time state; the frontend deduplicates StrictMode effect replay.
@@ -204,14 +222,20 @@ async def github_oauth_callback(
                 "client_id": settings.github_client_id,
                 "client_secret": settings.github_client_secret,
                 "code": payload.code,
-                **({"redirect_uri": state_data["redirect_uri"]} if state_data.get("redirect_uri") else {}),
+                **(
+                    {"redirect_uri": state_data["redirect_uri"]}
+                    if state_data.get("redirect_uri")
+                    else {}
+                ),
             },
             headers={"Accept": "application/json"},
         )
         token_data = token_resp.json()
         access_token = token_data.get("access_token")
         if not access_token:
-            error_desc = token_data.get("error_description", "Failed to retrieve access token from GitHub")
+            error_desc = token_data.get(
+                "error_description", "Failed to retrieve access token from GitHub"
+            )
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=error_desc)
 
         # Step 2: Fetch user profile
@@ -224,7 +248,9 @@ async def github_oauth_callback(
             },
         )
         if user_resp.status_code != 200:
-            raise HTTPException(status_code=user_resp.status_code, detail="Failed to fetch user profile from GitHub")
+            raise HTTPException(
+                status_code=user_resp.status_code, detail="Failed to fetch user profile from GitHub"
+            )
 
         u = user_resp.json()
 
@@ -338,7 +364,9 @@ async def connect_account(
     """
     account_name = payload.account.strip()
     if not account_name:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Account username cannot be empty")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Account username cannot be empty"
+        )
 
     is_secure = (
         request.headers.get("x-forwarded-proto", "").lower() == "https"
@@ -348,7 +376,9 @@ async def connect_account(
 
     token = (payload.token or "").strip()
     if not token or token in ("ghp_test", "ghp_development_token_placeholder"):
-        raise HTTPException(status_code=401, detail="Sign in with GitHub or provide a valid personal access token.")
+        raise HTTPException(
+            status_code=401, detail="Sign in with GitHub or provide a valid personal access token."
+        )
     if token and token not in ("ghp_test", "ghp_development_token_placeholder"):
         # Verify PAT against GitHub API
         headers = {
@@ -408,7 +438,9 @@ async def connect_account(
         except Exception as exc:
             logger.warning("connect_account | GitHub token verification error: %s", exc)
 
-    raise HTTPException(status_code=401, detail="GitHub token verification failed. Check your token and try again.")
+    raise HTTPException(
+        status_code=401, detail="GitHub token verification failed. Check your token and try again."
+    )
 
 
 @router.get(
@@ -427,13 +459,19 @@ async def list_account_repos(
     seen_names: set[str] = set()
 
     authorized_account = principal.account or principal.tenant_id
-    if not principal.is_admin and (not authorized_account or account.lower() != authorized_account.lower()):
-        raise HTTPException(status_code=403, detail="Cannot list repositories for another workspace.")
+    if not principal.is_admin and (
+        not authorized_account or account.lower() != authorized_account.lower()
+    ):
+        raise HTTPException(
+            status_code=403, detail="Cannot list repositories for another workspace."
+        )
 
     # Retrieve provider token from session if available
     session_id = principal.metadata.get("session_id")
     sess_obj = await session_store.get_session(session_id) if session_id else None
-    active_token = (sess_obj.provider_token if sess_obj else None) or (settings.github_token if principal.is_admin else None)
+    active_token = (sess_obj.provider_token if sess_obj else None) or (
+        settings.github_token if principal.is_admin else None
+    )
 
     auth_header = (
         f"Bearer {active_token}"
@@ -486,6 +524,7 @@ async def list_account_repos(
     if is_authorized_workspace:
         try:
             from sqlalchemy import func
+
             stats_query = (
                 select(
                     PRReviewRecord.repo_full_name,

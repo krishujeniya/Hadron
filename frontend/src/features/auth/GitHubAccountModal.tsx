@@ -18,7 +18,7 @@ export function GitHubAccountModal() {
     setIsSubmitting(true);
     setErrorMsg(null);
     try {
-      const isPages = typeof window !== "undefined" && (window.location.hostname.endsWith("github.io") || window.location.pathname.startsWith("/Hadron"));
+      const isPages = typeof window !== "undefined" && (window.location.hostname === "krishujeniya.github.io" || window.location.pathname.startsWith("/Hadron"));
       const basePath = isPages ? "/Hadron" : "";
       const redirect = `${window.location.origin}${basePath}/auth/callback`;
       const data = await api.auth.loginUrl(redirect);

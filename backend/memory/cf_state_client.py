@@ -113,9 +113,7 @@ class CfStateClient:
     # Queue transport (Cloudflare Queues via the state service producer)
     # ------------------------------------------------------------------
 
-    async def enqueue_queue_message(
-        self, function_name: str, kwargs: dict[str, Any]
-    ) -> None:
+    async def enqueue_queue_message(self, function_name: str, kwargs: dict[str, Any]) -> None:
         """
         Sends a job to the review queue through the state service.
 
@@ -190,7 +188,9 @@ class CfStateClient:
     # ------------------------------------------------------------------
 
     async def set_idempotency_key(self, key: str) -> None:
-        await self._rpc("setex", key=f"idempotency:{key}", ttl=IDEMPOTENCY_TTL_SECONDS, value="queued")
+        await self._rpc(
+            "setex", key=f"idempotency:{key}", ttl=IDEMPOTENCY_TTL_SECONDS, value="queued"
+        )
 
     async def check_idempotency_key(self, key: str) -> bool:
         return bool(await self._rpc("exists", key=f"idempotency:{key}"))
@@ -206,7 +206,9 @@ class CfStateClient:
     # ------------------------------------------------------------------
 
     async def record_receipt(self, delivery_id: str, workflow_id: str) -> None:
-        await self._rpc("setex", key=f"receipt:{delivery_id}", ttl=IDEMPOTENCY_TTL_SECONDS, value=workflow_id)
+        await self._rpc(
+            "setex", key=f"receipt:{delivery_id}", ttl=IDEMPOTENCY_TTL_SECONDS, value=workflow_id
+        )
 
     async def check_receipt(self, delivery_id: str) -> str | None:
         return await self._rpc("get", key=f"receipt:{delivery_id}")
@@ -217,15 +219,21 @@ class CfStateClient:
 
     async def set_workflow_status(self, workflow_id: str, status: str) -> None:
         try:
-            await self._rpc("setex", key=f"workflow:status:{workflow_id}", ttl=60 * 60 * 2, value=status)
+            await self._rpc(
+                "setex", key=f"workflow:status:{workflow_id}", ttl=60 * 60 * 2, value=status
+            )
         except Exception as e:
-            logger.warning("Failed to cache workflow status | workflow_id=%s error=%s", workflow_id, e)
+            logger.warning(
+                "Failed to cache workflow status | workflow_id=%s error=%s", workflow_id, e
+            )
 
     async def get_workflow_status(self, workflow_id: str) -> str | None:
         try:
             return await self._rpc("get", key=f"workflow:status:{workflow_id}")
         except Exception as e:
-            logger.warning("Failed to read workflow status | workflow_id=%s error=%s", workflow_id, e)
+            logger.warning(
+                "Failed to read workflow status | workflow_id=%s error=%s", workflow_id, e
+            )
             return None
 
     # ------------------------------------------------------------------
@@ -245,7 +253,9 @@ class CfStateClient:
             "details": details,
         }
         try:
-            await self._rpc("setex", key=f"dlq:{workflow_id}", ttl=7 * 86400, value=json.dumps(record))
+            await self._rpc(
+                "setex", key=f"dlq:{workflow_id}", ttl=7 * 86400, value=json.dumps(record)
+            )
             await self._rpc("sadd", set="dlq:index", member=workflow_id)
             logger.error("dead_letter_recorded | workflow_id=%s reason=%s", workflow_id, reason)
         except Exception as e:
@@ -273,7 +283,9 @@ class CfStateClient:
         try:
             return await self._rpc("get", key=f"review:status:{review_id}")
         except Exception as e:
-            logger.warning("get_cached_review_status | failed | review_id=%s error=%s", review_id, e)
+            logger.warning(
+                "get_cached_review_status | failed | review_id=%s error=%s", review_id, e
+            )
             return None
 
     async def ping(self) -> bool:
@@ -342,7 +354,7 @@ class CfStateClient:
                 await self._rpc("expire", key=redis_key, ttl=window_seconds * 2)
             return count <= max_requests, retry_after, count
         except Exception as e:
-            logger.warning("check_rate_limit error for %s: %s", key, e)
+            logger.warning("check_rate_limit error: %s", type(e).__name__)
             return True, 0, 1
 
     # ------------------------------------------------------------------
@@ -361,7 +373,9 @@ class CfStateClient:
             "metadata": metadata or {},
         }
         try:
-            await self._rpc("setex", key=f"worker:heartbeat:{worker_id}", ttl=ttl, value=json.dumps(payload))
+            await self._rpc(
+                "setex", key=f"worker:heartbeat:{worker_id}", ttl=ttl, value=json.dumps(payload)
+            )
             await self._rpc("sadd", set="worker:active_workers", member=worker_id)
         except Exception as exc:
             logger.warning("record_worker_heartbeat failed for %s: %s", worker_id, exc)

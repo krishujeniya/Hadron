@@ -24,7 +24,7 @@ export function HadronLogo({
     lg: { width: 240, height: 68 },
   }[size];
 
-  const isPages = typeof window !== "undefined" && (window.location.hostname.endsWith("github.io") || window.location.pathname.startsWith("/Hadron"));
+  const isPages = typeof window !== "undefined" && (window.location.hostname === "krishujeniya.github.io" || window.location.pathname.startsWith("/Hadron"));
   const basePath = isPages ? "/Hadron" : "";
 
   const content = (

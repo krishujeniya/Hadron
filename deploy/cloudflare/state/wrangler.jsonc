@@ -15,7 +15,7 @@
   "migrations": [
     {
       "tag": "v1",
-      "new_classes": ["HadronState"]
+      "new_sqlite_classes": ["HadronState"]
     }
   ],
   "queues": {
