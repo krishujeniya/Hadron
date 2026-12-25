@@ -28,12 +28,13 @@ def test_responsive_css_and_safe_areas():
 def test_viewport_height_trap_absence():
     """Verify frontend source files do not contain fixed h-screen layout traps."""
     import re
+
     src_dir = pathlib.Path("frontend/src")
 
     for file in src_dir.rglob("*.tsx"):
         content = file.read_text(encoding="utf-8")
         # Match standalone 'h-screen' not preceded by 'min-' or 'max-'
-        matches = re.findall(r'(?<![min|max]-)h-screen', content)
+        matches = re.findall(r"(?<![min|max]-)h-screen", content)
         assert len(matches) == 0, f"Found fixed h-screen in {file}"
 
 
@@ -49,7 +50,7 @@ def test_content_extremes_resilience():
     assert reviews_path.exists()
     reviews_content = reviews_path.read_text(encoding="utf-8")
     assert "sm:hidden" in reviews_content
-    assert "break-words" in reviews_content
+    assert "wrap-break-word" in reviews_content
     assert "break-all" in reviews_content
 
 
@@ -71,7 +72,7 @@ def test_mobile_overflow_prevention_guards():
     assert landing_path.exists()
     landing_content = landing_path.read_text(encoding="utf-8")
     assert "min-w-0 max-w-full" in landing_content
-    assert "break-words" in landing_content
+    assert "wrap-break-word" in landing_content
 
 
 def test_text_overflow_containment_and_wrapping_resilience():
@@ -84,14 +85,14 @@ def test_text_overflow_containment_and_wrapping_resilience():
     non_tech_path = pathlib.Path("frontend/src/features/reviews/NonTechReviewCard.tsx")
     assert non_tech_path.exists()
     non_tech_content = non_tech_path.read_text(encoding="utf-8")
-    assert "line-clamp-2 break-words" in non_tech_content
+    assert "line-clamp-2 wrap-break-word" in non_tech_content
     assert "break-all" in non_tech_content
 
     hitl_detail_path = pathlib.Path("frontend/src/app/hitl/[id]/page.tsx")
     assert hitl_detail_path.exists()
     hitl_detail_content = hitl_detail_path.read_text(encoding="utf-8")
     assert "break-all" in hitl_detail_content
-    assert "break-words" in hitl_detail_content
+    assert "wrap-break-word" in hitl_detail_content
 
     verdict_chip_path = pathlib.Path("frontend/src/features/reviews/VerdictChip.tsx")
     assert verdict_chip_path.exists()
