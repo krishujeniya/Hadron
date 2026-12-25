@@ -530,8 +530,8 @@ async def _handle_edge_route(request: Any, env: Any) -> Any | None:
         state_data = state_item.get("data") or {}
 
         form: dict[str, str] = {
-            "client_id": client_id,
-            "client_secret": client_secret,
+            "client_id": client_id.strip(),
+            "client_secret": client_secret.strip(),
             "code": code,
         }
         if state_data.get("redirect_uri"):
@@ -543,14 +543,30 @@ async def _handle_edge_route(request: Any, env: Any) -> Any | None:
             headers={
                 "Accept": "application/json",
                 "Content-Type": "application/x-www-form-urlencoded",
+                "User-Agent": "Hadron-PR-Review",
             },
             body=urllib.parse.urlencode(form),
         )
-        token_data = json.loads(body_text) if status_code == 200 and body_text else {}
+        token_data: dict[str, Any] = {}
+        if body_text:
+            try:
+                token_data = json.loads(body_text)
+            except Exception:  # noqa: BLE001
+                parsed_form = urllib.parse.parse_qs(body_text)
+                token_data = {k: v[0] for k, v in parsed_form.items() if v}
         access_token = token_data.get("access_token")
         if not access_token:
+            err_code = str(token_data.get("error") or "").strip()
+            err_desc = str(token_data.get("error_description") or "").strip()
+            print(
+                f"oauth_token_exchange_failed status={status_code} error={err_code or 'none'} "
+                f"has_desc={bool(err_desc)} body_len={len(body_text)}",
+                flush=True,
+            )
             detail = (
-                token_data.get("error_description") or "Failed to retrieve access token from GitHub"
+                err_desc
+                or (f"GitHub OAuth error: {err_code}" if err_code else None)
+                or f"Failed to retrieve access token from GitHub (HTTP {status_code})"
             )
             return _json_response(request, env, {"detail": detail}, status=401)
 

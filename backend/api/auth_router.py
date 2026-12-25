@@ -219,8 +219,8 @@ async def github_oauth_callback(
         token_resp = await client.post(
             "https://github.com/login/oauth/access_token",
             data={
-                "client_id": settings.github_client_id,
-                "client_secret": settings.github_client_secret,
+                "client_id": settings.github_client_id.strip(),
+                "client_secret": settings.github_client_secret.strip(),
                 "code": payload.code,
                 **(
                     {"redirect_uri": state_data["redirect_uri"]}
@@ -228,13 +228,26 @@ async def github_oauth_callback(
                     else {}
                 ),
             },
-            headers={"Accept": "application/json"},
+            headers={"Accept": "application/json", "User-Agent": "Hadron-PR-Review"},
         )
-        token_data = token_resp.json()
+        try:
+            token_data = token_resp.json()
+        except Exception:
+            parsed_form = urllib.parse.parse_qs(token_resp.text)
+            token_data = {k: v[0] for k, v in parsed_form.items() if v}
         access_token = token_data.get("access_token")
         if not access_token:
-            error_desc = token_data.get(
-                "error_description", "Failed to retrieve access token from GitHub"
+            err_code = str(token_data.get("error") or "").strip()
+            err_desc = str(token_data.get("error_description") or "").strip()
+            logger.warning(
+                "github_oauth_callback | token exchange failed status=%s error=%s",
+                token_resp.status_code,
+                err_code or "none",
+            )
+            error_desc = (
+                err_desc
+                or (f"GitHub OAuth error: {err_code}" if err_code else None)
+                or f"Failed to retrieve access token from GitHub (HTTP {token_resp.status_code})"
             )
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=error_desc)
 
