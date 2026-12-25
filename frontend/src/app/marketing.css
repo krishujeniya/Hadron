@@ -400,6 +400,8 @@
   min-height: 44px;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
   text-decoration: none;
   background: none;
   border: 0;
@@ -410,6 +412,9 @@
   font-weight: 500;
   color: #a8a8a8;
   transition: color .2s ease;
+}
+.back-top svg {
+  flex-shrink: 0;
 }
 .back-top:hover {
   color: #fff;
