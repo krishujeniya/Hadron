@@ -16,7 +16,11 @@ def test_public_solution_surface_separation():
 
     assert 'pathname?.startsWith("/solutions")' in content or "isSolutionsRoute" in content
     assert "Sign In to App" in content or "Sign in to App" in content
-    assert "Hadron · Autonomous Multi-Agent PR Review Engine" in content
+    assert "<SiteFooter" in content
+    footer_path = FRONTEND_DIR / "src" / "components" / "layout" / "SiteFooter.tsx"
+    assert footer_path.exists()
+    footer_content = footer_path.read_text(encoding="utf-8")
+    assert "Hadron — Autonomous Multi-Agent PR Review Engine" in footer_content
 
 
 def test_primary_and_secondary_navigation_hierarchy():
@@ -46,7 +50,7 @@ def test_accessible_landmarks_and_controls():
     assert 'href="#main-content"' in content
     assert 'id="main-content"' in content
     assert 'aria-controls="mobile-nav-drawer"' in content
-    assert 'aria-expanded={mobileOpen}' in content
+    assert "aria-expanded={mobileOpen}" in content
 
 
 def test_not_found_recovery_page():
