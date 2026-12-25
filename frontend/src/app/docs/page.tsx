@@ -71,9 +71,17 @@ export default function DocsPage() {
         <section id="quickstart">
           <h2>Set up locally</h2>
           <p>Copy the commands below to run the development Compose topology. Configure the example environment file before launching containers. You will need Docker, Compose, and provider credentials for the applicable integrations.</p>
-          <div style={{ position: "relative" }}>
+          <div className="hm-docs-code-wrap">
+            <div className="hm-docs-code-bar">
+              <span>Shell</span>
+              <button type="button" onClick={copyCommands} className="hm-docs-copy">
+                {copied ? "Copied" : "Copy commands"}
+              </button>
+              <span role="status" className="sr-only">
+                {copied ? "Commands copied to clipboard" : ""}
+              </span>
+            </div>
             <pre><code>{commands.join("\n")}</code></pre>
-            <button type="button" onClick={copyCommands} aria-live="polite" style={{ position: "absolute", right: 13, top: 12, borderRadius: 10, padding: "8px 13px", background: "#3f3f46", color: "white", fontSize: 12 }}>{copied ? "Copied" : "Copy commands"}</button>
           </div>
           <p>Frontend: <code>http://localhost:3000</code> · API: <code>http://localhost:8000</code> · OpenAPI: <code>http://localhost:8000/docs</code>.</p>
         </section>

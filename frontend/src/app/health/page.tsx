@@ -17,6 +17,7 @@ export default function HealthPage() {
     { refreshInterval: 5000 }
   );
 
+  const isLiveLoading = !liveData && !liveError;
   const isLive = Boolean(liveData?.status === "ok" && !liveError);
   const isPipelineReady = Boolean(readyData?.pipeline_ready);
   const isTigerDegraded = Boolean(
@@ -24,7 +25,7 @@ export default function HealthPage() {
   );
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto min-w-0 max-w-full">
+    <div className="space-y-6 max-w-5xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8 min-w-0">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-4 min-w-0">
         <div className="min-w-0 flex-1">
@@ -47,31 +48,38 @@ export default function HealthPage() {
             <div className="text-xs normal-case tracking-normal text-muted font-semibold mb-1">
               Overall Review Pipeline State
             </div>
-            <div className="text-lg font-sans font-medium flex items-center gap-2">
-              {!isLive ? (
+            <div className="text-lg font-sans font-medium flex items-center gap-2" role={liveError || readyError ? "alert" : "status"}>
+              {isLiveLoading ? (
+                <span className="text-muted flex items-center gap-2">
+                  <span className="h-3 w-3 rounded-full bg-muted inline-block animate-pulse" aria-hidden="true" />
+                  Checking API availability…
+                </span>
+              ) : !isLive ? (
                 <span className="text-err flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-full bg-err inline-block animate-pulse" />
+                  <span className="h-3 w-3 rounded-full bg-err inline-block animate-pulse" aria-hidden="true" />
                   API offline: server unreachable
                 </span>
               ) : readyError ? (
                 <span className="text-err flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-full bg-err inline-block animate-pulse" />
+                  <span className="h-3 w-3 rounded-full bg-err inline-block animate-pulse" aria-hidden="true" />
                   TELEMETRY UNREACHABLE: status probe failed
                 </span>
               ) : isPipelineReady ? (
                 <span className="text-ok flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-full bg-ok inline-block" />
+                  <span className="h-3 w-3 rounded-full bg-ok inline-block" aria-hidden="true" />
                   Operational: review pipeline active
                 </span>
               ) : (
                 <span className="text-warn flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-full bg-warn inline-block animate-pulse" />
+                  <span className="h-3 w-3 rounded-full bg-warn inline-block animate-pulse" aria-hidden="true" />
                   Pipeline degraded: execution capability offline
                 </span>
               )}
             </div>
             <p className="text-xs text-muted mt-1.5">
-              {!isLive
+              {isLiveLoading
+                ? "Running liveness and readiness probes against the backend API."
+                : !isLive
                 ? "HTTP liveness probe failed. Review requests cannot be accepted."
                 : readyError
                 ? "Subsystem readiness probe could not be completed. Pipeline health cannot be verified."
@@ -97,7 +105,9 @@ export default function HealthPage() {
               API Server (Liveness)
             </div>
             <div className="text-sm font-sans flex items-center gap-2">
-              {isLive ? (
+              {isLiveLoading ? (
+                <span className="text-muted font-semibold">Checking…</span>
+              ) : isLive ? (
                 <span className="text-ok font-semibold">● ONLINE</span>
               ) : (
                 <span className="text-err font-semibold">● UNREACHABLE</span>

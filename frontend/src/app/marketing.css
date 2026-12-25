@@ -60,8 +60,15 @@
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
-  gap: 25px;
+  gap: 20px;
   letter-spacing: -.01em;
+}
+.hadron-public .hm-header nav a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 4px;
+  white-space: nowrap;
 }
 .hadron-public .hm-header button[aria-label="Sign In to App"] {
   border-radius: 9999px;
@@ -174,7 +181,7 @@
   transition: transform .25s var(--hm-ease), box-shadow .25s, background .2s;
   white-space:nowrap;
 }
-.hm-button svg { width:17px; height:17px; }
+.hm-button svg { width: 17px; height: 17px; min-width: 17px; flex-shrink: 0; }
 .hm-button:hover { transform:translateY(-3px); box-shadow:0 12px 26px rgba(0,0,0,.13); }
 .hm-button-secondary { background:transparent; color:var(--hm-ink); border-color:var(--hm-line); }
 .hm-button-secondary:hover { box-shadow:none; background:var(--hm-surface); }
@@ -444,6 +451,12 @@
 .hm-docs-article p { max-width:75ch; }
 .hm-docs-article code { font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em; }
 .hm-docs-article pre { background:#18181b;color:#e4e4e7;border-radius:18px;padding:25px;overflow-x:auto;margin:22px 0;white-space:pre-wrap; }
+.hm-docs-code-wrap { margin: 22px 0; border-radius: 18px; background: #18181b; color: #e4e4e7; overflow: hidden; border: 1px solid rgba(255,255,255,.1); }
+.hm-docs-code-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px 10px 20px; border-bottom: 1px solid rgba(255,255,255,.1); font: 500 12px/1 ui-monospace, "JetBrains Mono", monospace; color: #a1a1aa; }
+.hm-docs-copy { min-height: 44px; padding: 0 16px; border-radius: 10px; background: #3f3f46; color: #ffffff; font: 600 12px/1 inherit; white-space: nowrap; flex-shrink: 0; cursor: pointer; border: 0; transition: background .2s ease; }
+.hm-docs-copy:hover { background: #52525b; }
+.hm-docs-copy:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+.hm-docs-code-wrap pre { margin: 0; border-radius: 0; padding: 20px; }
 .hm-docs-article .hm-docs-search { width:100%;max-width:490px;min-height:48px;border:1px solid var(--hm-line);border-radius:14px;padding:12px 16px;background:var(--hm-surface);color:var(--hm-ink);margin:22px 0 8px;font-size:14px; }
 .hm-docs-article .hm-docs-cards { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:30px; }
 .hm-docs-card { border:1px solid var(--hm-line);border-radius:18px;padding:24px; }

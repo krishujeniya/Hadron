@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useId, useRef } from "react";
 import clsx from "clsx";
 
 export interface DialogProps {
@@ -20,12 +20,14 @@ export function Dialog({
   children,
   className,
 }: DialogProps) {
+  const titleId = useId();
+  const descriptionId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (isOpen) {
-      previousFocusRef.current = document.activeElement as HTMLElement;
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
 
       // Lock document scroll
       const previousOverflow = document.body.style.overflow;
@@ -70,7 +72,9 @@ export function Dialog({
       return () => {
         document.body.style.overflow = previousOverflow;
         window.removeEventListener("keydown", handleKeyDown);
-        previousFocusRef.current?.focus();
+        if (previousFocusRef.current?.isConnected) {
+          previousFocusRef.current.focus();
+        }
       };
     }
   }, [isOpen, onClose]);
@@ -91,21 +95,21 @@ export function Dialog({
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="dialog-title"
-        aria-describedby={description ? "dialog-description" : undefined}
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={clsx(
-          "relative z-10 w-full max-w-lg rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-2xl transition-all duration-200 ease-out focus:outline-none max-h-[90vh] overflow-y-auto",
+          "relative z-10 w-full max-w-lg rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-2xl transition-all duration-200 ease-out focus:outline-none max-h-[90dvh] overflow-y-auto",
           className
         )}
       >
         <div className="flex items-start justify-between gap-4 border-b border-separator pb-4 mb-4 min-w-0">
           <div className="min-w-0 flex-1">
-            <h2 id="dialog-title" className="text-lg font-semibold text-foreground wrap-break-word">
+            <h2 id={titleId} className="text-lg font-semibold text-foreground wrap-break-word">
               {title}
             </h2>
             {description && (
-              <p id="dialog-description" className="mt-1 text-xs text-muted wrap-break-word">
+              <p id={descriptionId} className="mt-1 text-xs text-muted wrap-break-word">
                 {description}
               </p>
             )}

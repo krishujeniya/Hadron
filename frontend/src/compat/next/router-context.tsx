@@ -92,12 +92,16 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
   }, [basePath]);
 
   const push = useCallback((href: string) => {
-    const [pathPart, queryPart] = href.split("?");
+    const [rawPart, hashPart] = href.split("#");
+    const [pathPart, queryPart] = rawPart.split("?");
     const targetPath = normalizePath(pathPart, "");
-    const fullHref = `${basePath}${targetPath}${queryPart ? "?" + queryPart : ""}`;
+    const fullHref = `${basePath}${targetPath}${queryPart ? "?" + queryPart : ""}${hashPart ? "#" + hashPart : ""}`;
     window.history.pushState(null, "", fullHref);
     setPathState(targetPath);
     setSearchState(new URLSearchParams(queryPart || ""));
+    if (!hashPart) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
   }, [basePath]);
 
   const replace = useCallback((href: string) => {

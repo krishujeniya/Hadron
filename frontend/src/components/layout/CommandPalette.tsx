@@ -113,22 +113,34 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       item.category.toLowerCase().includes(query.toLowerCase())
   );
 
-  // Focus management and restoration (APG Pattern)
+  // Focus management, scroll lock, and restoration (APG Pattern)
   useEffect(() => {
     if (isOpen) {
       previousFocusRef.current = document.activeElement as HTMLElement | null;
+      const previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
       setQuery("");
       setSelectedIndex(0);
       const timer = setTimeout(() => {
         inputRef.current?.focus();
       }, 30);
-      return () => clearTimeout(timer);
-    } else {
-      if (previousFocusRef.current) {
-        previousFocusRef.current.focus();
-      }
+      return () => {
+        clearTimeout(timer);
+        document.body.style.overflow = previousOverflow;
+      };
+    } else if (previousFocusRef.current?.isConnected) {
+      previousFocusRef.current.focus();
     }
   }, [isOpen]);
+
+  // Keep active option visible during keyboard navigation
+  useEffect(() => {
+    if (!isOpen) return;
+    const active = filtered[selectedIndex];
+    if (active) {
+      document.getElementById(`cmd-item-${active.id}`)?.scrollIntoView({ block: "nearest" });
+    }
+  }, [isOpen, selectedIndex, filtered]);
 
   // Keyboard navigation & focus trapping inside palette
   useEffect(() => {
@@ -165,7 +177,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       // Trap Tab key inside the dialog
       if (e.key === "Tab") {
         const focusableElements = dialogRef.current?.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
         );
         if (!focusableElements || focusableElements.length === 0) return;
 
@@ -223,10 +235,10 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
               setSelectedIndex(0);
             }}
             placeholder="Type a command or jump to page… (e.g. 'Reviews', 'Economics')"
-            className="w-full bg-transparent text-sm text-foreground placeholder:text-muted/60 focus:outline-none"
+            className="w-full bg-transparent text-sm text-foreground placeholder:text-muted focus:outline-none"
             aria-label="Search commands"
           />
-          <kbd className="px-2 py-0.5 rounded text-[10px] font-mono bg-panel text-muted border border-border">
+          <kbd className="px-2 py-0.5 rounded text-xs font-mono bg-panel text-muted border border-border">
             ESC
           </kbd>
         </div>
@@ -270,7 +282,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                     <span className="truncate wrap-break-word">{item.label}</span>
                   </div>
                   <span
-                    className={`text-[10px] font-mono uppercase tracking-wider shrink-0 px-1.5 py-0.5 rounded border ml-2 ${
+                    className={`text-xs font-mono uppercase tracking-wider shrink-0 px-1.5 py-0.5 rounded border ml-2 ${
                       isSelected
                         ? "border-accent/40 text-accent font-medium bg-surface"
                         : "border-border text-muted bg-panel"
@@ -285,7 +297,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         </div>
 
         {/* Footer shortcuts helper */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border text-[10px] text-muted font-mono">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border text-xs text-muted font-mono">
           <div className="flex items-center gap-3">
             <span>↑↓ Move</span>
             <span>↵ Select</span>

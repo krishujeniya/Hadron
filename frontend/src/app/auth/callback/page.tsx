@@ -61,31 +61,32 @@ function CallbackHandler() {
   }, [searchParams, router, selectAccount]);
 
   return (
-    <div className="min-h-[50vh] flex items-center justify-center">
-      <div className="bg-panel border border-border rounded-xl p-8 max-w-md w-full text-center space-y-4">
+    <div className="min-h-[60vh] flex items-center justify-center px-4 py-12">
+      <div className="bg-panel border border-border rounded-2xl p-6 sm:p-8 max-w-md w-full text-center space-y-4 shadow-sm">
         {errorText ? (
-          <>
-            <div className="w-12 h-12 rounded-full bg-err/15 text-err flex items-center justify-center mx-auto text-xl" aria-hidden="true">
-              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <div role="alert" className="space-y-4">
+            <div className="w-12 h-12 rounded-full bg-err/15 text-err flex items-center justify-center mx-auto" aria-hidden="true">
+              <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18" />
                 <line x1="6" y1="6" x2="18" y2="18" />
               </svg>
             </div>
-            <h2 className="text-lg font-semibold text-foreground">Sign-in failed</h2>
-            <p className="text-sm text-err">{errorText}</p>
+            <h1 className="text-xl font-semibold text-foreground">Sign-in failed</h1>
+            <p className="text-sm text-muted leading-relaxed">{errorText}</p>
             <button
+              type="button"
               onClick={() => router.push("/")}
-              className="mt-4 px-4 py-2 bg-accent text-white text-xs font-medium rounded-lg hover:bg-accent/90"
+              className="mt-2 inline-flex min-h-[44px] items-center justify-center px-5 py-2.5 bg-primary-action text-white dark:text-black text-sm font-semibold rounded-xl hover:opacity-90 whitespace-nowrap transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               Return to dashboard
             </button>
-          </>
+          </div>
         ) : (
-          <>
-            <div className="w-10 h-10 border-2 border-accent border-t-transparent rounded-full animate-spin mx-auto" />
-            <h2 className="text-lg font-semibold text-foreground">GitHub authentication</h2>
+          <div role="status" className="space-y-4">
+            <div className="w-10 h-10 border-2 border-accent border-t-transparent rounded-full animate-spin mx-auto" aria-hidden="true" />
+            <h1 className="text-xl font-semibold text-foreground">GitHub authentication</h1>
             <p className="text-sm text-muted">{statusText}</p>
-          </>
+          </div>
         )}
       </div>
     </div>
@@ -94,7 +95,7 @@ function CallbackHandler() {
 
 export default function AuthCallbackPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-muted">Processing GitHub login...</div>}>
+    <Suspense fallback={<div role="status" className="p-8 text-center text-muted">Processing GitHub login...</div>}>
       <CallbackHandler />
     </Suspense>
   );

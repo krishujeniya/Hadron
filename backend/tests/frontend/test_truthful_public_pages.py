@@ -68,3 +68,23 @@ def test_solutions_metadata_defines_canonical_and_factual_descriptions():
     assert "canonical:" in content
     assert "generateMetadata" in content
     assert "generateStaticParams" in content
+
+
+def test_spa_routes_and_a11y_regressions():
+    """Guard against async RSC crash in Vite SPA, dark-mode contrast bug, and nested interactive elements."""
+    src_dir = FRONTEND_APP_DIR.parent
+
+    app_content = (src_dir / "App.tsx").read_text(encoding="utf-8")
+    assert "SolutionPageView" in app_content
+    assert 'import("@/app/solutions/[framework]/page")' not in app_content
+    assert "document.title =" in app_content
+
+    callback_content = (FRONTEND_APP_DIR / "auth" / "callback" / "page.tsx").read_text(
+        encoding="utf-8"
+    )
+    assert "bg-accent text-white" not in callback_content
+    assert "<h1" in callback_content
+    assert 'role="alert"' in callback_content
+
+    not_found_content = (FRONTEND_APP_DIR / "not-found.tsx").read_text(encoding="utf-8")
+    assert "<Button" not in not_found_content

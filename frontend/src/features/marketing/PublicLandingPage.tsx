@@ -223,12 +223,13 @@ ${currentDiff.findings
       {/* ------------------------------------------------------------------ */}
       {/* SECTION 2: PROOF METRICS                                           */}
       {/* ------------------------------------------------------------------ */}
-      <section aria-label="What makes Hadron different">
+      <section aria-labelledby="hm-capabilities-heading">
+        <h2 id="hm-capabilities-heading" className="sr-only">Core capabilities</h2>
         <div className="hm-capabilities">
           <div className="hm-capability">
             <span className="hm-capability-kicker">01 / Parallel intelligence</span>
             <div className="hm-capability-visual" aria-label="Four specialist review agents"><span className="hm-agent-pill">Security</span><span className="hm-agent-pill">Quality</span><span className="hm-agent-pill">Testing</span><span className="hm-agent-pill">Documentation</span></div>
-            <div><h2 className="hm-capability-title">Four perspectives. One cohesive review.</h2><p className="hm-capability-body" style={{ marginTop: 16 }}>Specialist agents investigate different failure modes in parallel. Findings are consolidated before any review is delivered.</p></div>
+            <div><h3 className="hm-capability-title">Four perspectives. One cohesive review.</h3><p className="hm-capability-body" style={{ marginTop: 16 }}>Specialist agents investigate different failure modes in parallel. Findings are consolidated before any review is delivered.</p></div>
           </div>
           <div className="hm-capability"><span className="hm-capability-kicker">02 / Repository context</span><div><h3 className="hm-capability-title">Look beyond the changed lines.</h3><p className="hm-capability-body" style={{ marginTop: 14 }}>Context retrieval helps agents reason about code in the surrounding project.</p></div></div>
           <div className="hm-capability"><span className="hm-capability-kicker">03 / Human judgment</span><div><h3 className="hm-capability-title">Keep people in control.</h3><p className="hm-capability-body" style={{ marginTop: 14 }}>Route findings that need a second look through the approval queue.</p></div></div>
@@ -269,9 +270,11 @@ ${currentDiff.findings
             {SAMPLE_DIFFS.map((diff) => (
               <button
                 key={diff.id}
+                id={`sample-tab-${diff.id}`}
                 type="button"
                 role="tab"
                 aria-selected={selectedDiffId === diff.id}
+                aria-controls="sample-review-panel"
                 onKeyDown={(event) => {
                   if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
                   event.preventDefault();
@@ -284,7 +287,7 @@ ${currentDiff.findings
                   setSelectedDiffId(diff.id);
                   setHasRun(true);
                 }}
-                className={`min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl text-xs font-mono transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent border max-w-full truncate ${
+                className={`min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl text-xs font-mono transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent border max-w-full whitespace-normal text-left ${
                   selectedDiffId === diff.id
                     ? "bg-panel text-foreground font-semibold border-border shadow-xs"
                     : "text-muted hover:text-foreground border-transparent hover:bg-panel/40"
@@ -296,7 +299,12 @@ ${currentDiff.findings
           </div>
 
           {/* Diff Viewer & Illustrative Findings Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-w-0 max-w-full">
+          <div
+            id="sample-review-panel"
+            role="tabpanel"
+            aria-labelledby={`sample-tab-${currentDiff.id}`}
+            className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-w-0 max-w-full"
+          >
             {/* Input Diff */}
             <div className="rounded-2xl border border-border bg-bg p-3.5 sm:p-4 flex flex-col min-w-0 max-w-full overflow-hidden">
               <div className="flex items-center justify-between pb-3 border-b border-border/80 text-xs font-mono text-muted min-w-0">
@@ -320,15 +328,18 @@ ${currentDiff.findings
                 <button
                   type="button"
                   onClick={handleCopyMarkdown}
-                  className="min-h-[36px] px-2.5 py-1 text-[11px] rounded-lg border border-border bg-surface text-muted hover:text-foreground transition-colors shrink-0"
+                  className="min-h-[44px] px-3 py-1.5 text-xs rounded-lg border border-border bg-surface text-muted hover:text-foreground transition-colors shrink-0 whitespace-nowrap"
                 >
                   {copied ? "Copied markdown!" : "Copy markdown"}
                 </button>
+                <span role="status" className="sr-only">
+                  {copied ? "Review markdown copied to clipboard" : ""}
+                </span>
               </div>
 
               {isRunningReview ? (
-                <div className="py-12 flex flex-col items-center justify-center gap-3 text-xs font-mono text-muted">
-                  <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+                <div role="status" className="py-12 flex flex-col items-center justify-center gap-3 text-xs font-mono text-muted">
+                  <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" aria-hidden="true" />
                   <span>Replaying example findings...</span>
                 </div>
               ) : (
@@ -644,15 +655,22 @@ ${currentDiff.findings
             <div key={idx} className="rounded-2xl border border-border bg-surface overflow-hidden min-w-0">
               <button
                 type="button"
+                id={`faq-trigger-${idx}`}
                 onClick={() => setActiveFaq(activeFaq === idx ? null : idx)}
                 className="w-full min-h-[44px] p-4 sm:p-5 text-left flex items-start sm:items-center justify-between gap-3 text-xs sm:text-sm font-mono font-semibold text-foreground hover:bg-panel/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent min-w-0"
                 aria-expanded={activeFaq === idx}
+                aria-controls={`faq-panel-${idx}`}
               >
                 <span className="wrap-break-word min-w-0 flex-1">{item.q}</span>
-                <span className="text-muted shrink-0 text-base ml-2">{activeFaq === idx ? "−" : "+"}</span>
+                <span className="text-muted shrink-0 text-base ml-2" aria-hidden="true">{activeFaq === idx ? "−" : "+"}</span>
               </button>
               {activeFaq === idx && (
-                <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-1 text-xs text-muted leading-relaxed font-sans border-t border-border/40 wrap-break-word min-w-0">
+                <div
+                  id={`faq-panel-${idx}`}
+                  role="region"
+                  aria-labelledby={`faq-trigger-${idx}`}
+                  className="px-4 sm:px-5 pb-4 sm:pb-5 pt-1 text-xs text-muted leading-relaxed font-sans border-t border-border/40 wrap-break-word min-w-0"
+                >
                   {item.a}
                 </div>
               )}
