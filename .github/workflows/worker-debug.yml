@@ -19,7 +19,7 @@ jobs:
           TAIL_PID=$!
           sleep 10
           curl -s -m 30 -o /dev/null -w "live:%{http_code}\n" https://hadron.krishujeniya.workers.dev/health/live || true
-          curl -s -m 30 -o /dev/null -w "root:%{http_code}\n" https://hadron.krishujeniya.workers.dev/ || true
+          curl -s -m 30 -w "\nlogin:%{http_code}\n" "https://hadron.krishujeniya.workers.dev/api/v1/auth/github/login?redirect_uri=https%3A%2F%2Fhadron-pr.pages.dev%2Fauth%2Fcallback" || true
           sleep 15
           kill $TAIL_PID 2>/dev/null || true
           echo "=====TAIL====="

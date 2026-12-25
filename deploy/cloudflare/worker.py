@@ -246,8 +246,7 @@ def _format_cookie(
 
 async def _state_rpc(env: Any, op: str, **params: Any) -> Any:
     body = json.dumps({"op": op, "params": params})
-    headers = JsHeaders.new()
-    headers.set("content-type", "application/json")
+    headers = {"content-type": "application/json"}
 
     ns = getattr(env, "HADRON_STATE", None)
     if ns is not None:
@@ -257,23 +256,26 @@ async def _state_rpc(env: Any, op: str, **params: Any) -> Any:
             dict_converter=JsObject.fromEntries,
         )
         resp = await stub.fetch("https://hadron-state/rpc", init)
-        if resp.status != 200:
-            raise RuntimeError(f"state DO rpc '{op}' returned {resp.status}")
-        return json.loads(await resp.text()).get("result")
+        if int(resp.status) != 200:
+            err_text = str(await resp.text())[:200]
+            raise RuntimeError(f"state DO rpc '{op}' returned {resp.status}: {err_text}")
+        return json.loads(str(await resp.text())).get("result")
 
     base_url = _env_str(env, "HADRON_STATE_URL").rstrip("/")
     api_key = _env_str(env, "STATE_API_KEY")
     if not base_url or not api_key:
-        raise RuntimeError("state backend unavailable")
-    headers.set("X-Hadron-State-Key", api_key)
+        raise RuntimeError(
+            f"state backend unavailable (has_do={ns is not None}, has_key={bool(api_key)})"
+        )
+    headers["X-Hadron-State-Key"] = api_key
     init = to_js(
         {"method": "POST", "headers": headers, "body": body},
         dict_converter=JsObject.fromEntries,
     )
     resp = await js_fetch(f"{base_url}/rpc", init)
-    if resp.status != 200:
+    if int(resp.status) != 200:
         raise RuntimeError(f"state HTTP rpc '{op}' returned {resp.status}")
-    return json.loads(await resp.text()).get("result")
+    return json.loads(str(await resp.text())).get("result")
 
 
 async def _external_fetch(
@@ -445,7 +447,8 @@ async def _handle_edge_route(request: Any, env: Any) -> Any | None:
                 ttl=_OAUTH_STATE_TTL,
                 value=json.dumps(state_record),
             )
-        except Exception:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001
+            print(f"oauth_login state error: {type(exc).__name__}: {exc}", flush=True)
             return _json_response(
                 request, env, {"detail": "Sign-in service unavailable. Please retry."}, status=503
             )
@@ -510,7 +513,8 @@ async def _handle_edge_route(request: Any, env: Any) -> Any | None:
 
         try:
             raw_state = await _state_rpc(env, "getdel", key=f"hadron:oauth_state:{state}")
-        except Exception:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001
+            print(f"oauth_callback state error: {type(exc).__name__}: {exc}", flush=True)
             return _json_response(
                 request, env, {"detail": "Sign-in service unavailable. Please retry."}, status=503
             )
