@@ -110,30 +110,30 @@ export function PlainEnglishAssistant({ recentReviews, accountName }: PlainEngli
       </div>
 
       {/* Content Area */}
-      <div className="p-4 rounded-xl border border-border bg-panel text-xs text-foreground/90 leading-relaxed min-h-[90px] flex items-center break-words min-w-0 max-w-full">
+      <div className="p-4 rounded-xl border border-border bg-panel text-xs text-foreground/90 leading-relaxed min-h-[90px] flex items-center wrap-break-word min-w-0 max-w-full">
         {customResponse ? (
           <div className="min-w-0 flex-1">
             <div className="font-semibold text-accent mb-1 font-mono uppercase tracking-wider text-[10px]">
               Query Result:
             </div>
-            <p className="break-words">{customResponse}</p>
+            <p className="wrap-break-word">{customResponse}</p>
           </div>
         ) : activeTab === "summary" ? (
-          <div className="min-w-0 flex-1 break-words">
+          <div className="min-w-0 flex-1 wrap-break-word">
             <span className="font-semibold text-foreground">Activity Summary: </span>
             {totalCount === 0
               ? `No reviews run yet in this workspace. Pull requests opened on watched repositories will show automated findings here.`
               : `${totalCount} pull request reviews recorded in this window. ${approvedCount} approved without blocking findings, ${changesCount} have requested changes, and ${hitlCount} require human review.`}
           </div>
         ) : activeTab === "security" ? (
-          <div className="min-w-0 flex-1 break-words">
+          <div className="min-w-0 flex-1 wrap-break-word">
             <span className="font-semibold text-foreground">Security Posture: </span>
             {totalCount === 0
               ? `Awaiting pull requests to run automated security analysis.`
               : `Security agent scans diffs for hardcoded credentials, injection vulnerabilities, and dangerous dependency changes.`}
           </div>
         ) : (
-          <div className="min-w-0 flex-1 break-words">
+          <div className="min-w-0 flex-1 wrap-break-word">
             <span className="font-semibold text-foreground">Human Approvals: </span>
             {hitlCount === 0
               ? `No reviews currently require human-in-the-loop sign-off. The queue is clear.`

@@ -118,12 +118,12 @@ export function ExecutiveHealthScore({
           <div className="min-w-0 flex-1">
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-panel border border-border text-foreground shadow-xs max-w-full">
               <span className={`w-2 h-2 rounded-full shrink-0 ${scoreNumber > 0 ? "bg-ok animate-pulse" : "bg-muted"}`} />
-              <span className={`${statusTone} break-words`}>{status}</span>
+              <span className={`${statusTone} wrap-break-word`}>{status}</span>
             </div>
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground mt-2 font-mono break-words">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground mt-2 font-mono wrap-break-word">
               PR review health &amp; escalation telemetry
             </h2>
-            <p className="text-xs text-muted mt-1 max-w-lg leading-relaxed break-words">
+            <p className="text-xs text-muted mt-1 max-w-lg leading-relaxed wrap-break-word">
               Measured operational metrics from automated specialist agents and human-in-the-loop dispute workflows.
             </p>
           </div>

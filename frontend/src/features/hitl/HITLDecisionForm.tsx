@@ -272,8 +272,8 @@ export function HITLDecisionForm({ hitlId, onResolved }: HITLDecisionFormProps) 
                 className="mt-0.5 accent-[rgb(var(--accent))] shrink-0"
               />
               <span className="text-xs min-w-0 flex-1">
-                <span className="block font-semibold text-foreground break-words">{item.label}</span>
-                <span className="mt-0.5 block text-muted break-words">{item.description}</span>
+                <span className="block font-semibold text-foreground wrap-break-word">{item.label}</span>
+                <span className="mt-0.5 block text-muted wrap-break-word">{item.description}</span>
               </span>
             </label>
           ))}

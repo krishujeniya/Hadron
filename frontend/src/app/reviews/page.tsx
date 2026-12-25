@@ -357,7 +357,7 @@ function ReviewsContent() {
                           href={`/reviews/${encodeURIComponent(review.id)}`}
                           className="font-medium text-foreground hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
                         >
-                          <span className="block break-words">{review.pr_title || `Pull request #${review.pr_number}`}</span>
+                          <span className="block wrap-break-word">{review.pr_title || `Pull request #${review.pr_number}`}</span>
                           <span className="mt-1 block break-all text-xs font-normal text-muted">
                             {review.repo_full_name} #{review.pr_number} • <span className="font-mono">{review.head_commit_sha.slice(0, 7)}</span>
                           </span>
@@ -402,7 +402,7 @@ function ReviewsContent() {
                     </p>
                     <Link
                       href={`/reviews/${encodeURIComponent(review.id)}`}
-                      className="mt-1 block font-medium text-foreground hover:underline underline-offset-4 break-words"
+                      className="mt-1 block font-medium text-foreground hover:underline underline-offset-4 wrap-break-word"
                     >
                       {review.pr_title || `Pull request #${review.pr_number}`}
                     </Link>

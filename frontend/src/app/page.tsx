@@ -129,7 +129,7 @@ export default function DashboardPage() {
                 <span className="font-mono text-foreground font-medium break-all">@{currentAccount.login}</span>
                 <Status variant="info" label="Scoped" showDot={false} />
               </div>
-              <p className="text-muted text-xs mt-0.5 break-words">
+              <p className="text-muted text-xs mt-0.5 wrap-break-word">
                 Monitoring {repositories.length} repositories. Data is isolated to @{currentAccount.login}.
               </p>
             </div>
@@ -161,11 +161,11 @@ export default function DashboardPage() {
       >
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-bold text-base font-mono break-words">{actionTitle}</span>
+            <span className="font-bold text-base font-mono wrap-break-word">{actionTitle}</span>
             {actionTone === "warning" && <Status variant="warning" label="Action Required" />}
             {actionTone === "error" && <Status variant="error" label="Attention Needed" />}
           </div>
-          <p className="text-xs text-muted mt-1 max-w-xl break-words">{actionDescription}</p>
+          <p className="text-xs text-muted mt-1 max-w-xl wrap-break-word">{actionDescription}</p>
         </div>
         <Link href={actionLink} className="shrink-0">
           <Button variant={actionTone === "warning" ? "danger" : "primary"} size="sm">
@@ -219,7 +219,7 @@ export default function DashboardPage() {
                       <div className="font-mono text-sm font-semibold text-foreground break-all">
                         {h.repo_full_name} #{h.pr_number}
                       </div>
-                      <div className="text-xs text-muted line-clamp-2 break-words mt-0.5">
+                      <div className="text-xs text-muted line-clamp-2 wrap-break-word mt-0.5">
                         {h.escalation_reason}
                       </div>
                     </div>
@@ -258,7 +258,7 @@ export default function DashboardPage() {
                       <div className="font-mono text-sm font-semibold text-foreground break-all">
                         {r.repo_full_name} #{r.pr_number}
                       </div>
-                      <div className="text-xs text-muted line-clamp-2 break-words mt-0.5">
+                      <div className="text-xs text-muted line-clamp-2 wrap-break-word mt-0.5">
                         {r.pr_title || "Review in progress..."}
                       </div>
                     </div>
@@ -306,7 +306,7 @@ export default function DashboardPage() {
                       <div className="font-mono text-sm font-semibold text-foreground break-all">
                         {r.repo_full_name} #{r.pr_number}
                       </div>
-                      <div className="text-xs text-muted line-clamp-2 break-words mt-0.5">
+                      <div className="text-xs text-muted line-clamp-2 wrap-break-word mt-0.5">
                         {r.pr_title || `Pull request #${r.pr_number}`}
                       </div>
                     </div>
@@ -348,7 +348,7 @@ function StatCard({
 
   return (
     <div className="hm-stat-card border border-border rounded-xl bg-surface px-3.5 sm:px-4 py-3.5 hover:border-muted/50 hover:-translate-y-0.5 transition-all duration-150 shadow-sm min-w-0">
-      <div className="text-xs uppercase tracking-wider font-mono text-muted break-words">{label}</div>
+      <div className="text-xs uppercase tracking-wider font-mono text-muted wrap-break-word">{label}</div>
       <div className={`text-2xl font-mono font-bold mt-1.5 ${toneColor}`}>
         {err ? "N/A" : value ?? "…"}
       </div>

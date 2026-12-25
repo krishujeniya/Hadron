@@ -137,12 +137,12 @@ export function BangMotionPipeline() {
   return (
     <div
       ref={containerRef}
-      className="relative overflow-hidden rounded-2xl border border-border/80 bg-gradient-to-b from-panel/90 via-surface to-surface p-3.5 sm:p-6 shadow-md min-w-0 max-w-full"
+      className="relative overflow-hidden rounded-2xl border border-border/80 bg-linear-to-b from-panel/90 via-surface to-surface p-3.5 sm:p-6 shadow-md min-w-0 max-w-full"
       aria-label="Cinematic multi-agent PR review pipeline visualizer"
     >
       {/* Background Ambient Depth Grid & Camera Horizon */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-[0.04] bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]"
+        className="pointer-events-none absolute inset-0 opacity-[0.04] bg-[radial-gradient(#ffffff_1px,transparent_1px)] bg-size-[16px_16px]"
         aria-hidden="true"
       />
       <div
@@ -199,12 +199,12 @@ export function BangMotionPipeline() {
       {/* Kinetic Typography Stage — Bang Motion Rule: Punchy, sentence-case, no fluff */}
       <div className="relative z-10 my-4 sm:my-6 min-h-[52px] sm:min-h-[64px] flex items-center min-w-0">
         <div ref={headlineRef} className="w-full min-w-0">
-          <h2 className="text-sm sm:text-xl md:text-2xl font-bold tracking-tight text-foreground font-mono leading-snug break-words">
+          <h2 className="text-sm sm:text-xl md:text-2xl font-bold tracking-tight text-foreground font-mono leading-snug wrap-break-word">
             <span>{currentPhrase.lead} </span>
             <span className="relative inline-block px-1.5 py-0.5 text-accent mx-0.5">
               <span
                 ref={highlightBoxRef}
-                className="absolute inset-0 rounded bg-accent/15 border border-accent/40 -z-0"
+                className="absolute inset-0 rounded bg-accent/15 border border-accent/40 z-0"
               />
               <span className="relative z-10">{currentPhrase.highlight}</span>
             </span>
@@ -243,11 +243,11 @@ export function BangMotionPipeline() {
                     <span className="font-mono text-xs font-bold text-foreground">
                       0{idx + 1}
                     </span>
-                    <h3 className="font-mono text-xs font-semibold text-foreground break-words">
+                    <h3 className="font-mono text-xs font-semibold text-foreground wrap-break-word">
                       {agent.name}
                     </h3>
                   </div>
-                  <p className="text-[11px] text-muted line-clamp-2 break-words mt-0.5">
+                  <p className="text-[11px] text-muted line-clamp-2 wrap-break-word mt-0.5">
                     {agent.domain}
                   </p>
                 </div>
@@ -281,7 +281,7 @@ export function BangMotionPipeline() {
       <div className="relative mt-4 h-1 w-full overflow-hidden rounded-full bg-separator/50">
         <div
           ref={laserBeamRef}
-          className="h-full w-24 rounded-full bg-gradient-to-r from-transparent via-accent to-transparent"
+          className="h-full w-24 rounded-full bg-linear-to-r from-transparent via-accent to-transparent"
         />
       </div>
 

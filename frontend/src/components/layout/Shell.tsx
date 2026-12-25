@@ -314,7 +314,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   </span>
                   <span className="w-1.5 h-1.5 rounded-full bg-ok shrink-0" title="Connected" />
                 </div>
-                <div className="text-xs text-muted break-words">
+                <div className="text-xs text-muted wrap-break-word">
                   {currentAccount.name || "GitHub Account"}
                 </div>
               </div>
