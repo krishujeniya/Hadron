@@ -88,3 +88,19 @@ def test_spa_routes_and_a11y_regressions():
 
     not_found_content = (FRONTEND_APP_DIR / "not-found.tsx").read_text(encoding="utf-8")
     assert "<Button" not in not_found_content
+
+
+def test_llms_txt_follows_recommendations():
+    """Verify public llms.txt starts with H1, has sufficient content, Markdown links, and truthful claims."""
+    import re
+
+    llms_path = FRONTEND_APP_DIR.parents[1] / "public" / "llms.txt"
+    assert llms_path.exists(), "frontend/public/llms.txt must exist"
+    content = llms_path.read_text(encoding="utf-8")
+
+    assert content.lstrip().startswith("# ")
+    assert len(content) >= 50
+    assert re.search(r"\[[^\]]+\]\(https://[^)]+\)", content), (
+        "llms.txt must contain Markdown links"
+    )
+    assert "Zero Model Training" not in content
