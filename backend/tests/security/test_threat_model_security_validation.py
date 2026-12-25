@@ -40,7 +40,7 @@ def test_threat_model_documents_trust_boundaries_and_owasp_risks():
 def test_security_regression_matrix_references_real_tests():
     """Verify security regression test suites documented in the matrix exist in the repository."""
     content = THREAT_MODEL_FILE.read_text(encoding="utf-8")
-    tests_dir = REPO_ROOT / "tests"
+    tests_dir = REPO_ROOT / "backend" / "tests"
 
     documented_suites = [
         "security/test_auth_and_rbac.py",
