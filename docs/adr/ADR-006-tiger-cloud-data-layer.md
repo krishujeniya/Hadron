@@ -102,5 +102,5 @@ Continuous aggregates (`agent_health_1m`, `pr_cost_hourly`) pre-materialize thes
 - [pgvectorscale benchmarks](https://www.timescale.com/blog/pgvectorscale-vs-pinecone/)
 - [TimescaleDB continuous aggregates docs](https://docs.timescale.com/use-timescale/latest/continuous-aggregates/)
 - [DiskANN paper](https://proceedings.neurips.cc/paper/2019/hash/09853c7fb1d3f8ee67a61b6bf4a7f8e6-Abstract.html)
-- `backend/scripts/migrations/2026-06-tiger-init.sql` — full idempotent schema DDL
+- `scripts/migrations/2026-06-tiger-init.sql` — full idempotent schema DDL
 - `backend/memory/tiger_client.py` — TigerMemoryClient implementation

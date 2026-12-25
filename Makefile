@@ -27,7 +27,7 @@ dev-frontend:
 test: test-backend test-frontend
 
 test-backend:
-	uv run --locked python -m pytest tests/ -v -m "not eval"
+	uv run --locked python -m pytest backend/tests/ -v -m "not eval"
 
 test-frontend:
 	cd frontend && npm run build:pages
@@ -35,7 +35,7 @@ test-frontend:
 lint: lint-backend lint-frontend
 
 lint-backend:
-	uv run --locked ruff check backend/ tests/
+	uv run --locked ruff check backend/ scripts/
 	python3 -m py_compile backend/main.py
 
 lint-frontend:

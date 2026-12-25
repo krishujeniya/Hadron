@@ -76,6 +76,7 @@ class Base(DeclarativeBase):
     Inheriting from DeclarativeBase (SQLAlchemy 2.0 style) gives each model
     class a __tablename__, column definitions, and automatic metadata tracking.
     """
+
     pass
 
 
@@ -94,8 +95,10 @@ class Base(DeclarativeBase):
 # never imported speculatively at startup before settings are configured.
 # ---------------------------------------------------------------------------
 
+
 class MigrationError(Exception):
     """Raised when an essential database migration fails."""
+
     pass
 
 
@@ -141,6 +144,7 @@ def _build_ssl_context(dsn: str):
         return None
 
     import ssl
+
     ctx = ssl.create_default_context()
 
     # 1. Custom CA certificate bundle from environment variable if provided
@@ -225,6 +229,7 @@ def _build_engine():
     # SQLite connection handling
     if "sqlite" in db_url.lower():
         from sqlalchemy.pool import StaticPool
+
         return create_async_engine(
             db_url,
             connect_args={"check_same_thread": False},
@@ -252,23 +257,22 @@ def _build_engine():
     default_pool = 1 if is_serverless else 5
     default_overflow = 2 if is_serverless else 10
     pool_size = int(os.getenv("DB_POOL_SIZE", str(getattr(cfg, "db_pool_size", default_pool))))
-    max_overflow = int(os.getenv("DB_MAX_OVERFLOW", str(getattr(cfg, "db_max_overflow", default_overflow))))
+    max_overflow = int(
+        os.getenv("DB_MAX_OVERFLOW", str(getattr(cfg, "db_max_overflow", default_overflow)))
+    )
 
     engine = create_async_engine(
         db_url,
         connect_args=connect_args,
         pool_size=pool_size,
         max_overflow=max_overflow,
-
         # pool_timeout=30: wait up to 30s for a free connection.
         # Prevents requests piling up forever if the DB is overwhelmed.
         pool_timeout=30,
-
         # pool_recycle=1800: discard and recreate connections every 30 minutes.
         # Prevents "connection reset" errors from DB-side TCP keepalive timeouts.
         # (From Production-Hardening.md wiki: "stale connections cause silent failures")
         pool_recycle=1800,
-
         # pool_pre_ping=True: before handing a connection from the pool, issue
         # a "SELECT 1" ping. If the connection is dead (Neon closed it after
         # idle timeout), SQLAlchemy discards it and opens a fresh one.
@@ -277,7 +281,6 @@ def _build_engine():
         # on the first query after idle — exactly the error seen in Phase 14 demo.
         # Cost: one extra round-trip per acquired connection, negligible vs LLM latency.
         pool_pre_ping=True,
-
         # echo=False in production. echo=True would print every SQL statement
         # to logs — useful for debugging but too noisy for production.
         echo=False,
@@ -337,7 +340,7 @@ AsyncSessionLocal = async_sessionmaker(
     # To prevent import-time settings loading, we use a placeholder and rebuild
     # the factory on first call to get_db(). The factory itself is cheap to create.
     # See get_db() below which rebuilds the session if _engine is None.
-    bind=None,   # will be set on first get_db() call (lazy)
+    bind=None,  # will be set on first get_db() call (lazy)
     class_=AsyncSession,
     expire_on_commit=False,
 )
@@ -499,7 +502,7 @@ async def init_tiger_schema() -> None:
     Creates the Tiger Cloud asyncpg pool and runs the full schema DDL.
 
     Called once at startup from main.py lifespan, after init_db().
-    Reads the SQL migration from backend/scripts/migrations/2026-06-tiger-init.sql
+    Reads the SQL migration from scripts/migrations/2026-06-tiger-init.sql
     and executes it idempotently (all statements use IF NOT EXISTS).
 
     The pool is stored at module level (_tiger_pool) and retrieved via
@@ -513,9 +516,11 @@ async def init_tiger_schema() -> None:
     if not dsn or "sqlite" in dsn.lower():
         logger.info("Tiger Cloud using SQLite in-memory fallback | dsn=%s", dsn)
         from backend.memory.tiger_client import MockAsyncpgPool, TigerMemoryClient
+
         _tiger_pool = MockAsyncpgPool()
         try:
             from backend.memory import tiger_client as _tc
+
             if _tc.tiger_memory is None:
                 _tc.tiger_memory = TigerMemoryClient(_tiger_pool)
                 logger.info("TigerMemoryClient in-memory fallback singleton initialized.")
@@ -524,7 +529,9 @@ async def init_tiger_schema() -> None:
         return
 
     # asyncpg wants plain postgresql:// not postgresql+asyncpg:// (that's SQLAlchemy syntax)
-    dsn = dsn.replace("postgresql+asyncpg://", "postgresql://").replace("postgres+asyncpg://", "postgresql://")
+    dsn = dsn.replace("postgresql+asyncpg://", "postgresql://").replace(
+        "postgres+asyncpg://", "postgresql://"
+    )
 
     # SSL context for Supabase / hosted cloud PostgreSQL
     ssl_arg = _build_ssl_context(dsn)
@@ -559,8 +566,10 @@ async def init_tiger_schema() -> None:
 
     # Run the idempotent migration SQL using robust comment-aware parsing.
     migration_path = (
-        pathlib.Path(__file__).resolve().parent.parent
-        / "scripts" / "migrations" / "2026-06-tiger-init.sql"
+        pathlib.Path(__file__).resolve().parent.parent.parent
+        / "scripts"
+        / "migrations"
+        / "2026-06-tiger-init.sql"
     )
     if migration_path.exists():
         async with _tiger_pool.acquire() as conn:
@@ -585,8 +594,12 @@ async def init_tiger_schema() -> None:
                     except Exception as exc:  # noqa: BLE001
                         # Graceful fallback: standard pgvector (Supabase/Neon) uses HNSW instead of Timescale diskann
                         if "USING DISKANN" in stmt.upper() and "diskann" in str(exc).lower():
-                            logger.info("diskann access method not available; falling back to pgvector HNSW index.")
-                            hnsw_stmt = re.sub(r"USING\s+diskann", "USING hnsw", stmt, flags=re.IGNORECASE)
+                            logger.info(
+                                "diskann access method not available; falling back to pgvector HNSW index."
+                            )
+                            hnsw_stmt = re.sub(
+                                r"USING\s+diskann", "USING hnsw", stmt, flags=re.IGNORECASE
+                            )
                             try:
                                 await conn.execute(hnsw_stmt)
                                 continue
@@ -608,11 +621,21 @@ async def init_tiger_schema() -> None:
                             )
                         )
                         if is_optional:
-                            logger.warning("Tiger migration optional stmt warning (non-fatal): %s", exc)
+                            logger.warning(
+                                "Tiger migration optional stmt warning (non-fatal): %s", exc
+                            )
                         else:
-                            logger.error("Tiger migration critical DDL failed: %s | sql=%s", exc, stmt)
-                            raise MigrationError(f"Required DDL statement failed: {stmt} -> {exc}") from exc
-                logger.info("Tiger Cloud schema migration applied (%d statements) | path=%s", len(statements), migration_path)
+                            logger.error(
+                                "Tiger migration critical DDL failed: %s | sql=%s", exc, stmt
+                            )
+                            raise MigrationError(
+                                f"Required DDL statement failed: {stmt} -> {exc}"
+                            ) from exc
+                logger.info(
+                    "Tiger Cloud schema migration applied (%d statements) | path=%s",
+                    len(statements),
+                    migration_path,
+                )
     else:
         logger.warning("Tiger migration file not found at %s — skipping DDL", migration_path)
 
@@ -620,6 +643,7 @@ async def init_tiger_schema() -> None:
     try:
         from backend.memory import tiger_client as _tc
         from backend.memory.tiger_client import TigerMemoryClient
+
         _tc.tiger_memory = TigerMemoryClient(_tiger_pool)
         logger.info("TigerMemoryClient singleton initialized.")
     except Exception as exc:  # noqa: BLE001
@@ -645,6 +669,7 @@ async def close_tiger_pool() -> None:
             _tiger_pool = None
             try:
                 from backend.memory import tiger_client as _tc
+
                 _tc.tiger_memory = None
             except Exception:
                 pass
@@ -696,5 +721,3 @@ async def check_schema_readiness(timeout_seconds: float = 5.0) -> tuple[bool, st
     except Exception as exc:  # noqa: BLE001
         logger.warning("Database schema check failed: %s", exc)
         return False, "unmigrated"
-
-

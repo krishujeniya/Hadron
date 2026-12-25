@@ -32,7 +32,7 @@ Every release follows an immutable artifact pipeline:
 1. Build Immutable Image (sha256 digest tagged)
       │
       ▼
-2. Staging Deployment & Migration Preflight (`backend/scripts/preflight_check.py --env staging`)
+2. Staging Deployment & Migration Preflight (`scripts/preflight_check.py --env staging`)
       │
       ▼
 3. Canary Deployment (10% traffic route)
@@ -92,7 +92,7 @@ When a bad release is detected post-deployment:
 ### Forward Migration Repair
 If a migration was applied with an unexpected constraint or logic error:
 1. Do **NOT** run destructive manual `DROP TABLE` or `ROLLBACK` commands on production.
-2. Write a new timestamped migration script in `backend/scripts/migrations/` fixing the constraint or column definition.
+2. Write a new timestamped migration script in `scripts/migrations/` fixing the constraint or column definition.
 3. Apply via the standard migration runner (`backend/database/postgres.py:init_tiger_schema`).
 
 ---

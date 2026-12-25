@@ -53,14 +53,14 @@ jobs:
         run: uv pip install --system ruff
 
       - name: Python lint (ruff)
-        run: ruff check backend/ tests/
+        run: ruff check backend/ scripts/
 
       - name: Repository structure and frontend import boundaries
-        run: python3 backend/scripts/check_structure.py
+        run: python3 scripts/check_structure.py
 
       - name: Python syntax check
         run: |
-          find backend tests -name "*.py" | xargs python3 -m py_compile
+          find backend scripts -name "*.py" | xargs python3 -m py_compile
           echo "All Python files compiled cleanly."
 
       - name: Set up Node.js 20
@@ -121,7 +121,7 @@ jobs:
       - name: Run complete test suite (Unit, Contract, Security, DR)
         run: |
           # Runs all non-eval tests with full verbosity and trace summaries
-          uv run --locked python -m pytest tests/ -v --tb=short -m "not eval"
+          uv run --locked python -m pytest backend/tests/ -v --tb=short -m "not eval"
 
   # ---------------------------------------------------------------------------
   # JOB 3: Frontend Build & Route Verification

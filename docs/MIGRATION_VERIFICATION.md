@@ -4,8 +4,8 @@
 
 | Test Category | Command / Harness | Evidence & Status |
 |---|---|---|
-| **Python Backend Tests** | `.venv/bin/pytest tests/` | **421 PASSED**, 1 skipped (eval gate). All security, auth, RBAC, workflows, and data tests pass. |
-| **Python Tool Sandbox** | `.venv/bin/pytest tests/agents/test_tool_registry_and_sandbox.py` | **16 PASSED** in 2.56s. Sandbox execution, syntax checks, and capability boundaries verified. |
+| **Python Backend Tests** | `.venv/bin/pytest backend/tests/` | **421 PASSED**, 1 skipped (eval gate). All security, auth, RBAC, workflows, and data tests pass. |
+| **Python Tool Sandbox** | `.venv/bin/pytest backend/tests/agents/test_tool_registry_and_sandbox.py` | **16 PASSED** in 2.56s. Sandbox execution, syntax checks, and capability boundaries verified. |
 | **Structure & Boundaries** | `python3 scripts/check_structure.py` | **PASS**. 91 component moves, frontend import contracts, and shared boundaries verified. |
 | **Frontend Typecheck** | `npm run lint --prefix frontend` (`tsc --noEmit`) | **0 ERRORS**. Full TypeScript check passed cleanly across all components and shims. |
 | **Static Build Pipeline** | `npm run build:pages --prefix frontend` (`vite build`) | **PASS**. Generated static bundle in `frontend/dist/` with base path `/Hadron/` in 4.12s. |
@@ -90,7 +90,7 @@ The following tests require external production environment secrets and are docu
   curl -X POST https://hadron.krishujeniya.workers.dev/api/v1/webhooks/github \
     -H "X-GitHub-Event: pull_request" \
     -H "X-Hub-Signature-256: sha256=<valid-hmac-signature>" \
-    -d @tests/fixtures/pr_opened_event.json
+    -d @backend/tests/fixtures/pr_opened_event.json
   ```
 - **Expected Result**: HTTP 200 with review task queued for background execution.
 
@@ -98,6 +98,6 @@ The following tests require external production environment secrets and are docu
 - **Prerequisite**: Active `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` with available quota.
 - **Verification Command**:
   ```bash
-  .venv/bin/pytest tests/evaluation/test_eval_gate.py -v -m "eval"
+  .venv/bin/pytest backend/tests/evaluation/test_eval_gate.py -v -m "eval"
   ```
 - **Expected Result**: Specialist agent reasoning benchmarks complete within acceptable cost and quality thresholds.

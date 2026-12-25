@@ -39,6 +39,8 @@ dist/
 build/
 
 # Testing & Linting Artifacts
+backend/tests/
+backend/supabase/
 .pytest_cache/
 .coverage*
 htmlcov/

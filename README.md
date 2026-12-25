@@ -169,8 +169,9 @@ Hadron/
 │   ├── models/               # Domain and database models
 │   ├── agents/               # Four specialist analysis sub-agents
 │   ├── orchestrator/         # Multi-agent LangGraph workflow engine
-│   ├── scripts/              # Ops scripts, migrations, DR drill
 │   ├── supabase/             # Supabase CLI project and migrations
+│   ├── tests/                # Critical-path test suite (Unit, Contract, Security)
+│   │   └── fixtures/         # Shared webhook payload used by tests and demo
 │   ├── .env.example          # Backend environment variables
 │   └── main.py               # Application entrypoint & health probe
 ├── frontend/                 # Self-contained Next.js 15 dashboard
@@ -195,15 +196,16 @@ Hadron/
 │   ├── docker-compose.dev.yml# Local dev compose topology
 │   └── hosting/              # Generic PaaS process manifest (Procfile)
 ├── docs/                     # Architecture, runbooks, security, deployment
-├── tests/                    # Critical-path test suite (Unit, Contract, Security)
-│   └── fixtures/            # Shared webhook payload used by tests and demo
+├── scripts/                  # Ops scripts, migrations, DR drill
+├── CHANGELOG.md              # Release changelog
+├── .editorconfig             # Editor formatting defaults
 ├── .gitignore                # Clean combined gitignore rules
 ├── LICENSE                   # MIT License
 ├── Makefile                  # Unified commands (make dev, make test, make build)
 └── README.md                 # Architecture overview and quickstart
 ```
 
-See [repository layout](docs/architecture/repository-layout.md) for dependency rules, verified upstream examples, and the exact move mapping. The [documentation index](docs/README.md) and [test guide](tests/README.md) provide focused entrypoints.
+See [repository layout](docs/architecture/repository-layout.md) for dependency rules, verified upstream examples, and the exact move mapping. The [documentation index](docs/README.md) and [test guide](backend/tests/README.md) provide focused entrypoints.
 
 ---
 
@@ -382,7 +384,7 @@ The repository enforces automated verification across all layers:
 
 ```bash
 # 1. Verify structure and import boundaries
-python3 backend/scripts/check_structure.py
+python3 scripts/check_structure.py
 
 # 2. Python linting and formatting check
 uv run ruff check .
@@ -394,7 +396,7 @@ npm --prefix frontend run lint
 npm --prefix frontend run build
 
 # 5. Full deterministic Python test suite (414 tests)
-uv run pytest tests/ -m "not eval"
+uv run pytest backend/tests/ -m "not eval"
 
 # 6. Playwright browser UI regression checks
 npm run test:ui --prefix frontend

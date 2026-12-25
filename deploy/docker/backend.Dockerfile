@@ -23,7 +23,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy package metadata and source for dependency resolution
 COPY pyproject.toml ./
 COPY backend/ ./backend/
-COPY backend/scripts/ ./scripts/
+COPY scripts/ ./scripts/
 
 RUN pip install --no-cache-dir --upgrade pip uv \
     && uv pip install --system --no-cache .
@@ -52,7 +52,7 @@ COPY --from=builder /usr/local /usr/local
 # Copy allowlisted application source files only
 COPY --chown=hadron:hadron pyproject.toml ./
 COPY --chown=hadron:hadron backend/ ./backend/
-COPY --chown=hadron:hadron backend/scripts/ ./scripts/
+COPY --chown=hadron:hadron scripts/ ./scripts/
 
 USER hadron
 

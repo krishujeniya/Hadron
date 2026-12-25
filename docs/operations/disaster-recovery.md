@@ -133,13 +133,13 @@ Disaster recovery readiness is not an assumption; it is proven via recurring aut
 ### Running a DR Drill
 ```bash
 # 1. Generate an encrypted backup snapshot
-python backend/scripts/dr_drill.py --action backup --out /tmp/dr_snapshot.json
+python scripts/dr_drill.py --action backup --out /tmp/dr_snapshot.json
 
 # 2. Simulate complete loss and restore to an isolated in-memory or staging database
-python backend/scripts/dr_drill.py --action restore-drill --snapshot /tmp/dr_snapshot.json
+python scripts/dr_drill.py --action restore-drill --snapshot /tmp/dr_snapshot.json
 
 # 3. Simulate Redis failure and test queue reconciliation
-python backend/scripts/dr_drill.py --action test-redis-reconcile
+python scripts/dr_drill.py --action test-redis-reconcile
 ```
 
 ---
