@@ -18,38 +18,39 @@ export function HadronLogo({
   showSubtitle = false,
   className = "",
 }: HadronLogoProps) {
-  const dimensions = {
-    sm: { width: 136, height: 39 },
-    md: { width: 170, height: 48 },
-    lg: { width: 240, height: 68 },
+  const iconSize = {
+    sm: 28,
+    md: 32,
+    lg: 40,
   }[size];
 
-  const isPages = typeof window !== "undefined" && (window.location.hostname === "krishujeniya.github.io" || window.location.pathname.startsWith("/Hadron"));
-  const basePath = isPages ? "/Hadron" : "";
+  const textSize = {
+    sm: "text-[16px]",
+    md: "text-[18px]",
+    lg: "text-[22px]",
+  }[size];
 
   const content = (
-    <span className={`inline-flex items-center gap-2.5 min-w-0 select-none ${className}`}>
-      <img
-        src={`${basePath}/ulogo-brand-32.png`}
-        alt="Hadron"
-        width={32}
-        height={32}
-        className="shrink-0 object-contain rounded-lg w-8 h-8"
-      />
+    <span className={`inline-flex items-center gap-2 min-w-0 select-none ${className}`}>
       <img
         src="/ulogo-logo.svg"
         alt="Hadron"
-        width={dimensions.width}
-        height={dimensions.height}
-        className="block dark:hidden shrink-0"
+        width={iconSize}
+        height={iconSize}
+        className="block dark:hidden shrink-0 object-contain"
+        style={{ width: iconSize, height: iconSize }}
       />
       <img
         src="/ulogo-logo-dark.svg"
         alt="Hadron"
-        width={dimensions.width}
-        height={dimensions.height}
-        className="hidden dark:block shrink-0"
+        width={iconSize}
+        height={iconSize}
+        className="hidden dark:block shrink-0 object-contain"
+        style={{ width: iconSize, height: iconSize }}
       />
+      <span className={`${textSize} font-bold tracking-[-0.04em] text-foreground leading-none whitespace-nowrap`}>
+        Hadron
+      </span>
       {showSubtitle && (
         <span className="text-[9px] font-medium uppercase tracking-[0.1em] text-muted">
           Multi-agent pull request review

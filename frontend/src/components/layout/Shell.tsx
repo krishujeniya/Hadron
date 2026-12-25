@@ -10,6 +10,7 @@ import { HadronIcon } from "@/components/brand/HadronIcon";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { CommandPalette } from "@/components/layout/CommandPalette";
 import { GitHubAccountModal } from "@/features/auth/GitHubAccountModal";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 
 // Primary work navigation & secondary operations (T32)
 const PRIMARY_NAV = [
@@ -180,20 +181,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           )}
         </main>
 
-        <footer className="border-t border-border py-8 text-xs text-muted font-sans bg-panel/30">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div>
-              <p className="font-semibold text-foreground">Hadron · Autonomous Multi-Agent PR Review Engine</p>
-              <p className="text-[11px] text-muted/80 mt-1">Four specialist agents reviewing pull request diffs in parallel.</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-4 text-xs">
-              <Link href="/solutions/python-security-audit" className="hover:text-foreground transition-colors">Python Security</Link>
-              <Link href="/solutions/nextjs-pr-review" className="hover:text-foreground transition-colors">Next.js Review</Link>
-              <Link href="/docs" className="hover:text-foreground transition-colors">Docs</Link>
-              <a href="https://github.com/krishujeniya/Hadron" target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors">GitHub ↗</a>
-            </div>
-          </div>
-        </footer>
+        <SiteFooter />
 
         {/* Mount GitHubAccountModal in public view too (T31) */}
         <GitHubAccountModal />
