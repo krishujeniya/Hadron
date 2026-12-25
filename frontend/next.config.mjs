@@ -1,3 +1,8 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
 /** @type {import('next').NextConfig} */
 const isProd = process.env.NODE_ENV === "production";
 const configuredApi = process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "";
@@ -55,6 +60,11 @@ const nextConfig = {
       { source: "/api/:path*", destination: `${API_BASE}/api/:path*` },
       { source: "/health/:path*", destination: `${API_BASE}/health/:path*` },
     ];
+  },
+  webpack(config) {
+    // TypeScript 7 removes baseUrl; mirror tsconfig "@/*" path mapping for Next.js 15 webpack.
+    config.resolve.alias["@"] = path.resolve(__dirname, "src");
+    return config;
   },
 };
 
