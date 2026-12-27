@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://hadron.pages.dev";
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://hadron-pr.pages.dev";
 
   return {
     rules: [

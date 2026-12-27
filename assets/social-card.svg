@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <radialGradient id="hadronCardBg" cx="82%" cy="44%" r="55%">
+      <stop offset="0%" stop-color="#111111" stop-opacity="1"/>
+      <stop offset="48%" stop-color="#080808" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#050505" stop-opacity="1"/>
+    </radialGradient>
+    <radialGradient id="emblemGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.035"/>
+      <stop offset="65%" stop-color="#FFFFFF" stop-opacity="0.01"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Obsidian background matching AmberClaw & AGYOS social cards -->
+  <rect width="1200" height="630" fill="url(#hadronCardBg)"/>
+
+  <!-- Outer hairline rounded frame (1144x574, R=24) -->
+  <rect x="28" y="28" width="1144" height="574" rx="24" fill="none" stroke="#303030" stroke-width="1.5"/>
+
+  <!-- Category badge pill -->
+  <g transform="translate(72, 74)">
+    <rect width="342" height="38" rx="19" fill="#0F0F0F" stroke="#3A3A3A" stroke-width="1.25"/>
+    <text x="171" y="24" fill="#F4F4F5" font-family="'DejaVu Sans Mono', 'Liberation Mono', ui-monospace, monospace" font-size="12.5" font-weight="700" letter-spacing="1.4" text-anchor="middle">AUTONOMOUS PR REVIEW ENGINE</text>
+  </g>
+
+  <!-- Main Title -->
+  <text x="72" y="236" fill="#FFFFFF" font-family="'DejaVu Sans Mono', 'Liberation Mono', ui-monospace, monospace" font-size="94" font-weight="700" letter-spacing="-3">Hadron</text>
+
+  <!-- Subtitle -->
+  <text x="72" y="286" fill="#A1A1AA" font-family="'DejaVu Sans Mono', 'Liberation Mono', ui-monospace, monospace" font-size="22" font-weight="400" letter-spacing="-0.4">Four specialist agents for parallel GitHub PR review</text>
+
+  <!-- Author Attribution -->
+  <text x="72" y="346" fill="#8A8A8A" font-family="'DejaVu Sans Mono', 'Liberation Mono', ui-monospace, monospace" font-size="18.5" font-weight="400">Created &amp; Maintained by <tspan fill="#FFFFFF" font-weight="700">Krish Ujeniya (@krishujeniya)</tspan></text>
+
+  <!-- Feature Pills -->
+  <g transform="translate(72, 405)">
+    <rect x="0" y="0" width="192" height="44" rx="22" fill="#121212" stroke="#3A3A3A" stroke-width="1.25"/>
+    <text x="96" y="27" fill="#F4F4F5" font-family="'DejaVu Sans Mono', 'Liberation Mono', ui-monospace, monospace" font-size="14" font-weight="700" text-anchor="middle">4 Parallel Agents</text>
+
+    <rect x="206" y="0" width="128" height="44" rx="22" fill="#121212" stroke="#3A3A3A" stroke-width="1.25"/>
+    <text x="270" y="27" fill="#F4F4F5" font-family="'DejaVu Sans Mono', 'Liberation Mono', ui-monospace, monospace" font-size="14" font-weight="700" text-anchor="middle">LangGraph</text>
+
+    <rect x="348" y="0" width="150" height="44" rx="22" fill="#121212" stroke="#3A3A3A" stroke-width="1.25"/>
+    <text x="423" y="27" fill="#F4F4F5" font-family="'DejaVu Sans Mono', 'Liberation Mono', ui-monospace, monospace" font-size="14" font-weight="700" text-anchor="middle">pgvector RAG</text>
+
+    <rect x="512" y="0" width="134" height="44" rx="22" fill="#121212" stroke="#3A3A3A" stroke-width="1.25"/>
+    <text x="579" y="27" fill="#F4F4F5" font-family="'DejaVu Sans Mono', 'Liberation Mono', ui-monospace, monospace" font-size="14" font-weight="700" text-anchor="middle">HITL Queue</text>
+  </g>
+
+  <!-- Right Side Emblem: Concentric rings framing canonical Hadron 4-slit diamond mark -->
+  <g transform="translate(995, 280)">
+    <circle r="160" fill="url(#emblemGlow)"/>
+    <circle r="126" fill="none" stroke="#222222" stroke-width="1.5"/>
+    <circle r="96" fill="none" stroke="#363636" stroke-width="1.5"/>
+    <!-- Hadron 4-quadrant convergence diamond (exact silhouette of assets/logo.png) -->
+    <path d="
+      M 5.6,-72.0
+      Q 6.6,-73.6 8.8,-71.4
+      L 71.4,-8.8
+      Q 73.6,-6.6 72.0,-5.6
+      L 27.0,-1.8
+      Q 24.0,0 27.0,1.8
+      L 72.0,5.6
+      Q 73.6,6.6 71.4,8.8
+      L 8.8,71.4
+      Q 6.6,73.6 5.6,72.0
+      L 1.8,27.0
+      Q 0,24.0 -1.8,27.0
+      L -5.6,72.0
+      Q -6.6,73.6 -8.8,71.4
+      L -71.4,8.8
+      Q -73.6,6.6 -72.0,5.6
+      L -27.0,1.8
+      Q -24.0,0 -27.0,-1.8
+      L -72.0,-5.6
+      Q -73.6,-6.6 -71.4,-8.8
+      L -8.8,-71.4
+      Q -6.6,-73.6 -5.6,-72.0
+      L -1.8,-27.0
+      Q 0,-24.0 1.8,-27.0
+      Z"
+      fill="#0A0A0A"
+      stroke="#FFFFFF"
+      stroke-width="3.8"
+      stroke-linejoin="round"/>
+    <!-- Subtle inner precision diamond accent (mirrors AGYOS/AmberClaw inner mark & HadronIcon) -->
+    <polygon points="0,-11 11,0 0,11 -11,0" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Bottom Divider -->
+  <line x1="72" y1="512" x2="1128" y2="512" stroke="#303030" stroke-width="1.25"/>
+
+  <!-- Footer Links -->
+  <text x="72" y="553" fill="#FFFFFF" font-family="'DejaVu Sans Mono', 'Liberation Mono', ui-monospace, monospace" font-size="16.5" font-weight="700" letter-spacing="0.4">https://hadron-pr.pages.dev/</text>
+  <text x="1128" y="553" fill="#9A9A9A" font-family="'DejaVu Sans Mono', 'Liberation Mono', ui-monospace, monospace" font-size="16.5" font-weight="400" letter-spacing="0.3" text-anchor="end">github.com/krishujeniya</text>
+</svg>

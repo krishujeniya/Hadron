@@ -29,7 +29,16 @@ EXPORTS: tuple[tuple[str, tuple[int, int], tuple[str, ...]], ...] = (
     ("icon.svg", (192, 192), ("frontend/public/icon-192.png",)),
     ("icon.svg", (512, 512), ("frontend/public/icon-512.png", "assets/icon.png")),
     ("logo.svg", (900, 256), ("frontend/public/logo.png", "assets/logo.png")),
-    ("social-card.svg", (1200, 630), ("frontend/public/og-image.png", "assets/og-image.png")),
+    (
+        "social-card.svg",
+        (1200, 630),
+        (
+            "frontend/public/og-image.png",
+            "assets/og-image.png",
+            "frontend/public/ulogo-og-image.png",
+            "assets/ulogo-og-image.png",
+        ),
+    ),
 )
 
 

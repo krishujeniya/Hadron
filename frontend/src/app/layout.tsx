@@ -8,7 +8,7 @@ import { ThemeProvider } from "@/lib/themeContext";
 import { Shell } from "@/components/layout/Shell";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://hadron.pages.dev"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://hadron-pr.pages.dev"),
   title: "Hadron | Autonomous PR Review Engine",
   description: "Automate code reviews on GitHub pull requests. Four parallel specialist agents inspect diffs across security, code quality, test coverage, and documentation before merge.",
   alternates: {
@@ -48,17 +48,21 @@ export const metadata: Metadata = {
     "Krish Ujeniya projects",
   ],
   openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: "Hadron by Krish Ujeniya",
     title: "Hadron | Autonomous PR Review Engine",
     description: "Automate code reviews on GitHub pull requests. Four parallel specialist agents inspect diffs across security, code quality, test coverage, and documentation before merge.",
-    url: "https://hadron.pages.dev",
-    images: [{ url: "/ulogo-og-image.png", width: 1200, height: 630, alt: "Hadron multi-agent pull request review: four specialist agents, one review" }],
+    url: "https://hadron-pr.pages.dev/",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, type: "image/png", alt: "Hadron by Krish Ujeniya — Autonomous PR Review Engine" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Hadron | Autonomous PR Review Engine",
     description: "Automate code reviews on GitHub pull requests. Four parallel specialist agents inspect diffs across security, code quality, test coverage, and documentation before merge.",
+    site: "@krishujeniya",
     creator: "@krishujeniya",
-    images: ["/ulogo-og-image.png"],
+    images: [{ url: "/og-image.png", alt: "Hadron by Krish Ujeniya — Autonomous PR Review Engine" }],
   },
 };
 
@@ -82,23 +86,25 @@ const schemaOrgData = {
       name: "Hadron",
       applicationCategory: "DeveloperApplication",
       operatingSystem: "All",
+      codeRepository: "https://github.com/krishujeniya/Hadron",
+      screenshot: "https://hadron-pr.pages.dev/og-image.png",
       description:
         "Autonomous multi-agent pull request review engine that coordinates Security, Quality, Test, and Documentation agents in parallel.",
-      url: "https://hadron.pages.dev",
+      url: "https://hadron-pr.pages.dev/",
       author: { "@id": "https://krishujeniya.dev/#krishujeniya" },
       creator: { "@id": "https://krishujeniya.dev/#krishujeniya" },
     },
     {
       "@type": "Organization",
       name: "Hadron AI",
-      url: "https://hadron.pages.dev",
-      logo: "https://hadron.pages.dev/ulogo-icon-512.png",
+      url: "https://hadron-pr.pages.dev/",
+      logo: "https://hadron-pr.pages.dev/ulogo-icon-512.png",
       sameAs: ["https://github.com/krishujeniya/Hadron"],
     },
     {
       "@type": "WebSite",
       name: "Hadron",
-      url: "https://hadron.pages.dev",
+      url: "https://hadron-pr.pages.dev/",
     },
     {
       "@type": "FAQPage",
