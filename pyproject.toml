@@ -30,7 +30,7 @@ dependencies = [
     "anthropic==0.42.0",  # pinned: newer SDK types bundle is too large for Workers upload limit
     # python-dotenv comes in transitively via pydantic-settings. Removed
     # direct declaration in cleanup pass — see ADR-005.
-    "cryptography>=47.0.0,<48",
+    "cryptography>=47.0.0,<52",
 ]
 
 [project.optional-dependencies]
