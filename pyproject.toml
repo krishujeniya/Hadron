@@ -25,7 +25,7 @@ dependencies = [
     # LangChain core - base classes used by LangGraph
     "langchain-core>=0.2.0",
     # OpenAI SDK - one of our model providers
-    "openai==1.99.9",  # pinned: 2.x types bundle is too large for Workers upload limit
+    "openai==3.76.1",  # pinned: 2.x types bundle is too large for Workers upload limit
     # Anthropic SDK - second model provider (for security analysis)
     "anthropic==0.42.0",  # pinned: newer SDK types bundle is too large for Workers upload limit
     # python-dotenv comes in transitively via pydantic-settings. Removed
